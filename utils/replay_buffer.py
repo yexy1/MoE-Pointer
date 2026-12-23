@@ -83,6 +83,8 @@ class ReplayBuffer(object):
         :param next_value: (np.ndarray) value predictions for the step after the last episode step.
         :param value_normalizer: (PopArt) If not None, PopArt value normalizer instance.
         """
+        # [Paper Eq. (29)] 广义优势估计 (GAE):
+        # \hat{A}_t = sum_{l=0}^inf (gamma * lambda)^l * (r_{t+l} + gamma * V_phi(s_{t+l+1}) - V_phi(s_{t+l}))
         self.value_preds[-1] = next_value
         gae = 0
         for step in reversed(range(self.rewards.shape[0])):

@@ -561,6 +561,9 @@ class DroneTransferEnv(MultiAgentEnv):
 
         obs, unobs = self.get_obs()
 
+        # [Paper Eq. (22)] 阶段奖励塑形即时奖励 r_t:
+        # r_t = sum_{R^(3)} val_m + alpha_1 * sum_{R^(1)} val_m + alpha_2 * sum_{R^(2)} val_m - (cost^(c)_t + cost^(d)_t)
+        # 实现中将收益项统一放大 10 倍，等价于 alpha_1 = 0.1 (1/10), alpha_2 = 0.5 (5/10)
         rewards = current_value_stage1 + 5 * current_value_stage2 +  10 * current_value_stage3 - current_cost_courier * self.courier_cost_ratio - current_cost_drone * self.drone_cost_ratio
         # Check if any environment in the batch has ended
         dones = torch.full([self.batch_size], self._global["frame"], device=self.device) == self.env_args["n_frame"]
@@ -574,6 +577,8 @@ class DroneTransferEnv(MultiAgentEnv):
         
         infos["stage1_rewards"] = current_value_stage1
         infos["stage2_rewards"] = current_value_stage2
+        # [Paper Eq. (2)] 全局累计净收益目标单步增量: obj = sum_{m in R_F} val_m - sum_{t=1}^T (cost^(c)_t + cost^(d)_t)
+        # runner/runner.py 中对每个时间步的 infos["stage3_rewards"] 累加即得到论文评估指标 Obj.
         infos["stage3_rewards"] = current_value_stage3 - current_cost_courier * self.courier_cost_ratio - current_cost_drone * self.drone_cost_ratio
         infos["courier_cost"] = current_cost_courier * self.courier_cost_ratio
         infos["drone_cost"] = current_cost_drone * self.drone_cost_ratio
