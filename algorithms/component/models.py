@@ -84,6 +84,8 @@ class Attention(nn.Module):
             if self.k_cache is not None:
                 print("warning, k_cache is not None but use_kvcache=False")
 
+        # [Paper Eq. (10)] 时空语义关系注意力 SSRA(X, B) = softmax((X W_Q)(X W_K)^T / sqrt(d_k) + B) (X W_V)
+        # 将多头关系偏置矩阵 B (qkfeat 经线性投影至 n_head 维) 注入注意力 logits 后再缩放并 Softmax
         att = (q @ k.transpose(-2, -1)) # (B, nh, L_kv, L_q)
         if qkfeat is not None:
             assert qkfeat.shape == torch.Size((B, L, k.shape[-2], self.qkfeat_dim))
@@ -156,6 +158,8 @@ class MoEFFN(nn.Module):
         nn.init.normal_(self.gate.weight, std=0.01)
 
     def forward(self, x, token_type: int):
+        # [Paper Sec. 4.3 / Eq. (20)-(21)] 任务感知混合专家 (Task-Aware MoE):
+        # 共享专家 E_s (self.shared) 与阶段专有专家 Psi = {E_r, E_c, E_d} 按 token_type 路由激活
         # x: [B, L, D]
         y_shared = self.shared(x)
 
@@ -168,7 +172,9 @@ class MoEFFN(nn.Module):
         else:
             y_spec = 0.0 * y_shared
 
+        # [Paper Eq. (20)] 自适应门控系数: lambda_tau = sigma(x_m W_o)
         g = torch.sigmoid(self.gate(x))   # [B, L, 1]
+        # [Paper Eq. (21)] 共享专家与阶段专有专家加权融合: y_m = (1 - lambda_tau) * E_s(x_m) + lambda_tau * E_tau(x_m)
         y = (1.0 - g) * y_shared + g * y_spec
         return y, g
 

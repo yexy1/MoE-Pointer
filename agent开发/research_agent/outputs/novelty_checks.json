@@ -1,0 +1,191 @@
+[
+  {
+    "label": "宽基线查新：两级配送+无人机+强化学习",
+    "openalex_query": "two-echelon drone delivery reinforcement learning",
+    "arxiv_query": "all:\"two-echelon\" AND all:\"drone\" AND all:\"reinforcement learning\"",
+    "openalex_total": 652,
+    "openalex_top_hits": [
+      {
+        "title": "laxmikantbaheti/Drone_Logistics: Sequential Two-Echelon Heterogeneous Capacitated Vehicle Routing with Drones, Direct Deliveries, and Satellite Replenishment Hubs Using Feasibility-Enforced Reinforcement Learning",
+        "year": 2026,
+        "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+        "doi": "10.5281/zenodo.19211517",
+        "url": "https://doi.org/10.5281/zenodo.19211517"
+      },
+      {
+        "title": "Two- Echelon Vehicle Routing Problem with Trucks and Drones",
+        "year": 2024,
+        "venue": "International Conference on Advanced Cloud and Big Data",
+        "doi": "10.1109/cbd65573.2024.00059",
+        "url": "https://doi.org/10.1109/cbd65573.2024.00059"
+      },
+      {
+        "title": "Deep Reinforcement Learning for Truck-Drone Delivery Problem",
+        "year": 2023,
+        "venue": "Drones",
+        "doi": "10.3390/drones7070445",
+        "url": "https://doi.org/10.3390/drones7070445"
+      }
+    ],
+    "arxiv_total": 0,
+    "arxiv_top_hits": [],
+    "errors": []
+  },
+  {
+    "label": "架构查新：混合专家(MoE)+车辆路径规划",
+    "openalex_query": "mixture of experts vehicle routing",
+    "arxiv_query": "all:\"mixture of experts\" AND all:\"vehicle routing\"",
+    "openalex_total": 43515,
+    "openalex_top_hits": [
+      {
+        "title": "MVMoE: Multi-Task Vehicle Routing Solver with Mixture-of-Experts",
+        "year": 2024,
+        "venue": "International Conference on Machine Learning",
+        "doi": "10.48550/arxiv.2405.01029",
+        "url": "https://doi.org/10.48550/arxiv.2405.01029"
+      },
+      {
+        "title": "Towards Generalization-Oriented Models for Vehicle Routing Problems with Mixture-of-Experts",
+        "year": 2026,
+        "venue": "arXiv",
+        "doi": "10.48550/arxiv.2605.26776",
+        "url": "https://doi.org/10.48550/arxiv.2605.26776"
+      },
+      {
+        "title": "Unseen Data Detection using Routing Entropy in Mixture-of-Experts for Autonomous Vehicles",
+        "year": 2025,
+        "venue": "IEEE/ACM International Conference on Automated Software Engineering (ASE)",
+        "doi": "10.1109/ase63991.2025.00332",
+        "url": "https://doi.org/10.1109/ase63991.2025.00332"
+      }
+    ],
+    "arxiv_total": 3,
+    "arxiv_top_hits": [
+      {
+        "title": "MVMoE: Multi-Task Vehicle Routing Solver with Mixture-of-Experts",
+        "year": 2024,
+        "arxiv_id": "2405.01029",
+        "url": "https://arxiv.org/abs/2405.01029"
+      },
+      {
+        "title": "Towards Generalization-Oriented Models for Vehicle Routing Problems with Mixture-of-Experts",
+        "year": 2026,
+        "arxiv_id": "2605.26776",
+        "url": "https://arxiv.org/abs/2605.26776"
+      },
+      {
+        "title": "Two Black Boxes, One Solver: Encoder Probing and Decoder Attribution for Neural Multi-Attribute VRP under Hard-Mask and Recourse Decoders",
+        "year": 2026,
+        "arxiv_id": "2607.04487",
+        "url": "https://arxiv.org/abs/2607.04487"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "label": "约束方法查新：原对偶拉格朗日+指针网络+路径规划",
+    "openalex_query": "primal-dual lagrangian pointer network routing",
+    "arxiv_query": "(all:\"primal-dual\" OR all:\"lagrangian\") AND all:\"pointer\" AND all:\"routing\"",
+    "openalex_total": 131,
+    "openalex_top_hits": [
+      {
+        "title": "Learning to Handle Complex Constraints for Vehicle Routing Problems",
+        "year": 2024,
+        "venue": "neural information processing systems",
+        "doi": "10.52202/079017-2964",
+        "url": "https://doi.org/10.52202/079017-2964"
+      },
+      {
+        "title": "Dual Algorithmic Reasoning",
+        "year": 2023,
+        "venue": "International Conference on Learning Representations",
+        "doi": "10.48550/arxiv.2302.04496",
+        "url": "https://doi.org/10.48550/arxiv.2302.04496"
+      },
+      {
+        "title": "PID-Controlled Constrained RL for Hub-based Joint Pricing, Dispatching, and Routing with Service Guarantees",
+        "year": 2026,
+        "venue": "International Joint Conference on Artificial Intelligence",
+        "doi": "10.24963/ijcai.2026/246",
+        "url": "https://doi.org/10.24963/ijcai.2026/246"
+      }
+    ],
+    "arxiv_total": 0,
+    "arxiv_top_hits": [],
+    "errors": []
+  },
+  {
+    "label": "场景耦合查新：骑手无人机接力+站点拥堵+混合专家",
+    "openalex_query": "courier-drone relay station congestion mixture of experts",
+    "arxiv_query": "(all:\"courier-drone\" OR all:\"drone relay\") AND all:\"congestion\" AND all:\"mixture of experts\"",
+    "openalex_total": 7,
+    "openalex_top_hits": [
+      {
+        "title": "MoE-Pointer: Seq2Seq Reinforcement Learning for Dynamic Multi-Echelon Pickup-and-Delivery with Courier-Drone Relay",
+        "year": 2026,
+        "venue": "ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD)",
+        "doi": "10.1145/3770855.3818924",
+        "url": "https://doi.org/10.1145/3770855.3818924"
+      },
+      {
+        "title": "Drone-Based Parcel Delivery Using the Rooftops of City Buildings: Model and Solution",
+        "year": 2020,
+        "venue": "Applied Sciences",
+        "doi": "10.3390/app10124362",
+        "url": "https://doi.org/10.3390/app10124362"
+      },
+      {
+        "title": "Last Mile Delivery with Drones and Sharing Economy",
+        "year": 2023,
+        "venue": "SSRN Electronic Journal",
+        "doi": "10.2139/ssrn.4557554",
+        "url": "https://doi.org/10.2139/ssrn.4557554"
+      }
+    ],
+    "arxiv_total": 0,
+    "arxiv_top_hits": [],
+    "errors": []
+  },
+  {
+    "label": "奖励塑形查新：自适应势能奖励塑形+多级无人机配送",
+    "openalex_query": "potential-based reward shaping multi-echelon drone delivery",
+    "arxiv_query": "all:\"reward shaping\" AND all:\"multi-echelon\" AND all:\"drone\"",
+    "openalex_total": 165,
+    "openalex_top_hits": [
+      {
+        "title": "Drone-Based Delivery Systems: A Survey on Route Planning",
+        "year": 2023,
+        "venue": "IEEE Access",
+        "doi": "10.1109/access.2023.3329195",
+        "url": "https://doi.org/10.1109/access.2023.3329195"
+      },
+      {
+        "title": "An optimized multi objective simulated annealing approach for efficient drone based product delivery",
+        "year": 2026,
+        "venue": "Discover Computing",
+        "doi": "10.1007/s10791-026-10846-y",
+        "url": "https://doi.org/10.1007/s10791-026-10846-y"
+      },
+      {
+        "title": "Drone-aided routing: A literature review",
+        "year": 2020,
+        "venue": "Transportation Research Part C: Emerging Technologies",
+        "doi": "10.1016/j.trc.2020.102762",
+        "url": "https://doi.org/10.1016/j.trc.2020.102762"
+      }
+    ],
+    "arxiv_total": 0,
+    "arxiv_top_hits": [],
+    "errors": []
+  },
+  {
+    "label": "完整主推发明特征：双条件约束MoE+原对偶软掩码+接力调度",
+    "openalex_query": "dual-conditioned mixture of experts primal-dual soft mask courier-drone",
+    "arxiv_query": "all:\"dual-conditioned\" AND all:\"mixture of experts\" AND all:\"soft mask\" AND all:\"drone\"",
+    "openalex_total": 0,
+    "openalex_top_hits": [],
+    "arxiv_total": 0,
+    "arxiv_top_hits": [],
+    "errors": []
+  }
+]

@@ -1,3 +1,13 @@
+# MoE-Pointer: Seq2Seq Reinforcement Learning for Dynamic Multi-Echelon Pickup-and-Delivery with Courier–Drone Relay (KDD 2026)
+
+> **课程考核项目主页导航（Fork 仓库）**
+> - **课程综合报告（含论文总结、创新点标注流程图、Eq.(1)–(33) 公式-代码行号对照表、安装运行指南与实测截图）**：[`report.md`](report.md)
+> - **Research Agent 文献与专利查新综述（含发明专利级原创方案 `SyncDual-MoE`）**：[`agent开发/agent产生的相关进展综述.md`](agent开发/agent产生的相关进展综述.md)
+> - **Research Agent 源码与审计轨迹**：[`agent开发/research_agent/`](agent开发/research_agent/)
+> - **论文公式代码注释位置**：[`envs/env.py`](envs/env.py#L564-L586) · [`algorithms/moe_pointer_transformer.py`](algorithms/moe_pointer_transformer.py#L85-L716) · [`algorithms/component/models.py`](algorithms/component/models.py#L87-L179) · [`utils/replay_buffer.py`](utils/replay_buffer.py#L86-L105) · [`algorithms/mat_trainer.py`](algorithms/mat_trainer.py#L34-L115)
+
+---
+
 ## Running Instructions
 
 ### Environment Setup

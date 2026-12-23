@@ -31,6 +31,8 @@ class MATTrainer:
             self.value_normalizer = None
 
     def cal_value_loss(self, values, value_preds_batch, return_batch):
+        # [Paper Eq. (32)] Critic 价值回归损失: L_critic(phi) = (V_phi(s_t) - (r_{t+1} + gamma * V_phi(s_{t+1})))^2
+        # 实际结合 ValueNorm 归一化与 GAE 目标 return_batch 计算 MSE / Huber 价值回归损失
         value_pred_clipped = value_preds_batch + (values - value_preds_batch).clamp(-self.clip_param,
                                                                                     self.clip_param)
         if self._use_valuenorm:
@@ -81,23 +83,25 @@ class MATTrainer:
             rnn_states_critic_batch, 
             actions_batch
         )
-        # actor update
+        # [Paper Eq. (30)] PPO 新旧策略重要性采样似然比: rho_t(theta) = pi_theta(A_t | s_t) / pi_{theta_old}(A_t | s_t)
         imp_weights = torch.exp(action_log_probs - old_action_log_probs_batch)
         if self.all_args.not_use_ar: # which causes training process much unstable.
             imp_weights = imp_weights.clamp_max(1e5)
 
+        # [Paper Eq. (31)] PPO 裁剪替代 Actor 目标损失: L_actor(theta) = E_t[min(rho_t * \hat{A}_t, clip(rho_t, 1-eps, 1+eps) * \hat{A}_t)]
+        # (最小化其相反数实现策略梯度上升)
         surr1 = imp_weights * adv_targ
         surr2 = torch.clamp(imp_weights, 1.0 - self.clip_param, 1.0 + self.clip_param) * adv_targ
 
         policy_loss = -torch.min(surr1, surr2)
         policy_loss = policy_loss.masked_fill(~policy_loss.isfinite(), 0).mean()
 
-        # critic update
+        # [Paper Eq. (32)] Critic 价值回归损失
         value_loss = self.cal_value_loss(values, value_preds_batch, return_batch)
 
         # entropy loss
         dist_entropy = dist_entropy.mean()
-        # aux_losses
+        # [Paper Eq. (33)] Actor-Critic 联合总损失: L(theta, phi) = L_actor(theta) + alpha * L_critic(phi) (辅以熵正则鼓励探索)
         loss = policy_loss - dist_entropy * self.entropy_coef + value_loss * self.value_loss_coef
         
         self.policy.optimizer.zero_grad()

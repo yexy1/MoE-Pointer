@@ -82,6 +82,7 @@ class MoePointerTransformer(nn.Module, IterMixin):
         self.dist_norm = 1.0 # Default dist norm
 
     def forward(self, obs, input_actions=None, deterministic=False, only_critic=False):  
+        # [Paper Eq. (1)] 统一 Seq2Seq 策略模型 A_t = pi(X_t, theta)，输入全局异构实体状态 obs，输出联合动作序列 A_t
         nodes = obs["nodes"]
         drones = obs["drones"]
         couriers = obs["couriers"]
@@ -100,6 +101,7 @@ class MoePointerTransformer(nn.Module, IterMixin):
         dist_label = _global["node_node"].to(torch.float32).sum(-1).sum(-1) / (n_node * n_node) 
         dist_label_drone = _global["station_node_node"].to(torch.float32).sum(-1).sum(-1) / (n_station * n_station) * 0.1
         
+        # [Paper Eq. (3)] 节点/站点特征投影 e^(n)_{i,t} = [f_n] W^(n) (4 维动态负载特征投影至 d_h)
         nodes_feature = self.node_proj_in(self.node_bn(torch.stack((
             nodes["n_courier"].to(torch.float),
             nodes["n_drone"].to(torch.float),
@@ -107,6 +109,7 @@ class MoePointerTransformer(nn.Module, IterMixin):
             nodes["n_requests_to"].to(torch.float),
         ), dim=1)).transpose(-1, -2))
         
+        # [Paper Eq. (5)] 骑手与无人机特征投影: e^(c)_{k,t} = (cap_k || spa_{k,t} || time_{k,t}) W^(c), e^(d)_{u,t} = (time_{u,t}) W^(d)
         couriers_feature = self.courier_proj_in(self.courier_bn(torch.stack((
             couriers["capacity"].to(torch.float),
             couriers["space"].to(torch.float),
@@ -116,11 +119,13 @@ class MoePointerTransformer(nn.Module, IterMixin):
         drones_feature = self.drone_proj_in(self.drone_bn(
             drones["time_left"].to(torch.float).unsqueeze(-1)))
 
+        # [Paper Eq. (4)] 可见订单特征投影: e^(r)_{m,t} = (val_m || vol_m) W^(r)
         requests_feature = self.request_proj_in(self.request_bn(torch.stack((
             requests["value"].to(torch.float),
             requests["volumn"].to(torch.float)
         ), dim=1)).transpose(-1, -2))
 
+        # [Paper Eq. (6)] 全局状态特征投影: e^(g)_t = (t || M_vis) W^(g)
         global_feature = self.global_proj_in(self.global_bn(torch.stack((
             _global["frame"].to(torch.float),
             _global["n_exist_requests"].to(torch.float),
@@ -147,10 +152,13 @@ class MoePointerTransformer(nn.Module, IterMixin):
         request_arange = torch.arange(n_request, device=device)
 
         # ---------------- Rel Mat Construction ----------------
+        # [Paper Eq. (8)] 空间关系偏置 (Spatial Relations): b_{m,n} = MLP^(spa)(dist_{m,n})
         # node - node
         node_node_feature = self.node_node_proj_in(self.node_node_bn(_global["node_node"][:, None].to(torch.float).div(self.dist_norm))[:, 0][..., None])
         rel_mat[:, :n_node, :n_node] = node_node_feature
 
+        # [Paper Eq. (9)] 语义关系偏置 (Semantic Relations): b_{m,n} = E^(sem)_{tau_{m,n}} W^(sem)_{kappa_{m,n}}
+        # 以下依次构建 Vehicle-Node (VN)、Request-Node (RN)、Vehicle-Request (VR) 三类跨类别语义偏置
         # courier - node
         courier_node_token = torch.zeros(batch_size, n_courier, n_node, dtype=torch.int64, device=device)
         courier_node_token[batch_arange[:, None], courier_arange, couriers["target"]] = 1
@@ -204,6 +212,7 @@ class MoePointerTransformer(nn.Module, IterMixin):
         if not self.use_relation:
             rel_mat = torch.zeros_like(rel_mat)
 
+        # [Paper Eq. (7)] 异构实体统一输入序列 E_t = [e^(g)_t, E^(n)_t, E^(r)_t, E^(c)_t, E^(d)_t] 送入 Transformer Encoder
         all_rep = self.encoder.forward(torch.cat((
             nodes_feature, 
             couriers_feature, 
@@ -212,6 +221,7 @@ class MoePointerTransformer(nn.Module, IterMixin):
             global_feature.unsqueeze(-2)
         ), dim=-2) + self.pos_embd(torch.arange(acc_lens[-1], device=device)[None]), all_mask, rel_mat)
         
+        # [Paper Eq. (11)] 解包得到编码器输出表征序列 H_t = [h^(g)_t, H^(n)_t, H^(r)_t, H^(c)_t, H^(d)_t] 供解码器使用
         nodes_rep, couriers_rep, drones_rep, requests_rep, global_rep = all_rep.split(lens, dim=1)
         
         # Extract station features
@@ -219,7 +229,7 @@ class MoePointerTransformer(nn.Module, IterMixin):
         flat = nodes_rep.masked_select(mask_ext)
         stations_rep = flat.view(nodes_rep.size(0), -1, nodes_rep.size(2))
 
-        # get value
+        # [Paper Eq. (27) & Eq. (28)] Critic 状态价值基线: V_phi(s_t) = MLP_phi(h_g)
         values = self.value_linear(global_rep.squeeze(-2)).squeeze(-1)
         if only_critic:
             return values
@@ -314,6 +324,7 @@ class MoePointerTransformer(nn.Module, IterMixin):
                 self.decoder.reset_kvcache()
             no_ar_mask = torch.ones(batch_size, 1, dtype=torch.bool, device=device)  # Only mask current token when use_ar=False 
             
+            # [Paper Eq. (12)] 订单分配解码器查询向量: q^(r)_m = Tr(S^(r))[-1] (通过 KV-Cache 自回归递推)
             pointer_hidden = self.decoder.forward(
                 (input_emb + self.pos_embd(requests_decode_idx)).unsqueeze(1), 
                 dec_mask=None if self.use_ar else no_ar_mask,
@@ -334,6 +345,7 @@ class MoePointerTransformer(nn.Module, IterMixin):
             
             # Corresponds to the types of requests in the batch
             if mask1.any() or mask3.any():
+                # [Paper Eq. (13)] 订单分配指针分布: P_dec(A^(r)_m = c_1,...,c_K) = softmax(q^(r)_m * (h^(c)_1,...,h^(c)_K)^T)
                 # pointer_hidden [B, n_embed]
                 # couriers_rep_with_nopickup [B, n_courier + 1, n_embed]
                 action_logits = (pointer_hidden.unsqueeze(-2) @ couriers_rep_with_nopickup.transpose(-1, -2)).squeeze(-2)
@@ -354,11 +366,12 @@ class MoePointerTransformer(nn.Module, IterMixin):
                     action_probs[batch_arange[mask3]] = action_probs[batch_arange[mask3]].masked_fill(
                         F.pad(~courier_request_pickup_stage3_mask[batch_arange[mask3], :, requests_decode_idx[mask3]], (0, 1), "constant", False), 0.)
                  
+                # [Paper Eq. (23)] 订单分配先验引导软掩码 (PSM): M(A^(r)_m = c_k) proportional to spa_k / cap_k
                 # Load balancing: the smaller the current load of a courier and the fewer requests it is carrying, the higher the probability of being selected
                 balance_probs = cur_spaces_courier / couriers["capacity"] * self.load_balance_weight * 0.5
                 prior_guided_mask = F.pad(balance_probs, (0,1), "constant", self.no_assign_prob)
                 
-                # Combine PSM with the model to calculate the action probability
+                # [Paper Eq. (24)] 调制后的订单分配最终分布: P(A^(r)_m = c_k) = M(A^(r)_m = c_k) * P_dec(A^(r)_m = c_k)
                 action_probs = action_probs * prior_guided_mask
                 # If the probability of selecting all couriers is 0, set the probability of the last position to 1, meaning the order will not be picked up by any courier
                 no_action_mask = (action_probs == .0).all(-1)
@@ -377,10 +390,12 @@ class MoePointerTransformer(nn.Module, IterMixin):
                     action[~requests_decode_mask] = n_courier
                 
                 courier_action_temp = action
+                # [Paper Eq. (19) 第 1 项] 对数空间累加订单分配条件概率 log P(A^(r)_m | A^(r)_{1:m-1})
                 action_log_prob = cate.log_prob(action)
                 log_prob[mask_courier] += action_log_prob[mask_courier] # Force padded requests to have only one decision and prevent them from generating gradients
                 entropy[mask_courier] += cate.entropy()[mask_courier]
 
+                # [Paper Eq. (14)] 动作嵌入反馈: 将选中骑手表征 h^(c)_{a_m} 反馈至解码序列 S^(r) 供下一步自回归解码
                 if self.use_ar:
                     last_action_rep = last_action_rep.masked_scatter(mask_courier[:, None].expand(-1, self.n_embd), 
                                                                     couriers_rep_with_nopickup[batch_arange[mask_courier], action[mask_courier]])
@@ -450,6 +465,7 @@ class MoePointerTransformer(nn.Module, IterMixin):
 
             all_couriers_decode_idx = torch.cat((all_couriers_decode_idx, courier_decode_idx[:, None]), dim=1)
 
+            # [Paper Eq. (15)] 骑手路径自回归解码序列: S^(c) = S^(r) || (h^(c)_1, h^(n)_{a_1}, ..., h^(c)_k)
             if self.use_unbind_decode:
                 input_emb = couriers_rep[batch_arange, courier_decode_idx]
             else:
@@ -474,8 +490,8 @@ class MoePointerTransformer(nn.Module, IterMixin):
                 token_type=TOKEN_COURIER_NEXT
             ).squeeze(1)
             
+            # [Paper Eq. (16)] 骑手路由指针分布: P_dec(A^(c)_k = n_1,...,n_N) = softmax(q^(c)_k * (h^(n)_1,...,h^(n)_N)^T)
             # pointer_hidden [B, n_embed]
-            # drones_rep_with_nopickup [B, n_node, n_embed]
             # action_logits [B, n_node]
             action_logits = (pointer_hidden.unsqueeze(-2) @ nodes_rep.transpose(-1, -2)).squeeze(-2)
             action_probs = F.softmax(action_logits, -1) + 1e-5
@@ -519,7 +535,7 @@ class MoePointerTransformer(nn.Module, IterMixin):
             topk_req_from, ignored_from = get_topk_mask(node_have_request_from, movement_costs)
             topk_req_station2, ignored_station2 = get_topk_mask(node_have_request_station2, movement_costs)
             all_ignored_requests = ignored_from | ignored_station2
-            # prior_guided_mask
+            # [Paper Eq. (25)] 车辆路由先验引导软掩码 (PSM): 对取件节点降权 (0.1)、送件节点升权 (2) 以平衡取送件探索偏置 (理论形式 M = cap_k / N)
             prior_guided_mask = torch.ones_like(movement_costs, dtype=torch.float32)
             prior_guided_mask = torch.where(node_have_request_to_pickup | node_is_potential_station1 | node_have_request_to, 0.1, self.other_node_prob)
             
@@ -532,6 +548,7 @@ class MoePointerTransformer(nn.Module, IterMixin):
 
             prior_guided_mask[node_have_request_to] = 2
             prior_guided_mask[all_ignored_requests] = 0
+            # [Paper Eq. (26)] 调制后的骑手路由最终概率分布: P(A^(c)_k = n_i) = M(A^(c)_k = n_i) * P_dec(A^(c)_k = n_i)
             action_probs = action_probs * prior_guided_mask
             
             action_probs = action_probs / (action_probs.sum(-1, keepdim=True) + 1e-6)
@@ -548,6 +565,7 @@ class MoePointerTransformer(nn.Module, IterMixin):
             else:
                 action = couriers_action[batch_arange, courier_decode_idx]
 
+            # [Paper Eq. (19) 第 2 项] 累加骑手路由条件对数概率 log P(A^(c)_k | A^(c)_{1:k-1}, A^(r)_{R_t})
             action_log_prob = cate.log_prob(action)
             log_prob[courier_decode_mask] += action_log_prob[courier_decode_mask]
             entropy[courier_decode_mask] += cate.entropy()[courier_decode_mask]
@@ -619,6 +637,7 @@ class MoePointerTransformer(nn.Module, IterMixin):
                 break
             all_drones_decode_idx = torch.cat((all_drones_decode_idx, drone_decode_idx[:, None]), dim=1)
 
+            # [Paper Eq. (17)] 无人机路径自回归解码序列: S^(d) = S^(c) || (h^(d)_1, h^(n)_{a_1}, ..., h^(d)_u)
             if self.use_unbind_decode:
                 input_emb = drones_rep[batch_arange, drone_decode_idx]
             else:
@@ -640,9 +659,7 @@ class MoePointerTransformer(nn.Module, IterMixin):
                 use_kvcache=self.use_ar,
                 token_type=TOKEN_DRONE_NEXT
             ).squeeze(1)
-            # pointer_hidden [B, n_embed]
-            # drones_rep_with_nopickup [B, n_node, n_embed]
-            # action_logits [B, n_node]
+            # [Paper Eq. (18)] 无人机路由指针分布: P_dec(A^(d)_u = n_{s1},...,n_{sN'}) = softmax(q^(d)_u * [h^(n)_{s1},...,h^(n)_{sN'}]^T)
             action_logits = (pointer_hidden.unsqueeze(-2) @ stations_rep.transpose(-1, -2)).squeeze(-2)
             action_probs = F.softmax(action_logits, -1) + 1e-5
             if self.only_heuristic:
@@ -689,6 +706,8 @@ class MoePointerTransformer(nn.Module, IterMixin):
             else:
                 raw_action = drones_action[batch_arange, drone_decode_idx]
                 action = (_global["station_idx"] == raw_action.unsqueeze(-1)).int().argmax(dim=-1)
+            # [Paper Eq. (19) 第 3 项] 累加无人机路由条件对数概率 log P(A^(d)_u | A^(d)_{1:u-1}, A^(c)_{C_t}, A^(r)_{R_t})
+            # 至此 log_prob 即完整实现联合动作概率链式分解 log P(A_t)
             action_log_prob = cate.log_prob(action)
             log_prob[drone_decode_mask] += action_log_prob[drone_decode_mask]
             entropy[drone_decode_mask] += cate.entropy()[drone_decode_mask]
