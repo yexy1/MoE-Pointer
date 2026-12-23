@@ -1,0 +1,717 @@
+{
+  "seed_and_key_refs": [
+    {
+      "source_db": "OpenAlex",
+      "id": "https://openalex.org/W4401857444",
+      "title": "LaDe: The First Comprehensive Last-mile Express Dataset from Industry",
+      "authors": [
+        "Lixia Wu",
+        "Haomin Wen",
+        "Haoyuan Hu",
+        "Xiaowei Mao",
+        "Yutong Xia",
+        "Ergang Shan"
+      ],
+      "year": 2024,
+      "venue": "ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD)",
+      "doi": "10.1145/3637528.3671548",
+      "arxiv_id": "",
+      "url": "https://doi.org/10.1145/3637528.3671548",
+      "cited_by_count": 66,
+      "abstract": "Real-world last-mile express datasets are crucial for research in logistics, supply chain management, and spatio-temporal data mining. Despite a plethora of algorithms developed to date, no widely accepted, publicly available last-mile express dataset exists to support research in this field. In this paper, we introduce LaDe, the first publicly available last-mile express dataset with millions of packages from the industry. LaDe has three unique characteristics: (1)Large-scale. It involves 10,677k packages of 21k couriers over 6 months of real-world operation. (2)Comprehensive information. It offers original package information, task-event information, as well as couriers' detailed trajecotries and road networks. (3)Diversity. The dataset includes data from various scenarios, including package pick-up and delivery, and from multiple cities, each with its unique spatio-temporal patterns due to their distinct characteristics such as populations. We verify LaDe on three tasks by running several classical baseline models per task. We believe that the large-scale, comprehensive, diverse feature of LaDe can offer unparalleled opportunities to researchers in the supply chain community, data mining community, and beyond. The dataset and code is publicly available at https://huggingface.co/datasets/Cainiao-AI/LaDe.",
+      "relation_note": "数据集基础（LaDe 杭州/上海/重庆轨迹源）"
+    },
+    {
+      "source_db": "OpenAlex",
+      "id": "https://openalex.org/W4283794115",
+      "title": "MAPDP: Cooperative Multi-Agent Reinforcement Learning to Solve Pickup and Delivery Problems",
+      "authors": [
+        "Zefang Zong",
+        "Meng Zheng",
+        "Yong Li",
+        "Depeng Jin"
+      ],
+      "year": 2022,
+      "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+      "doi": "10.1609/aaai.v36i9.21236",
+      "arxiv_id": "",
+      "url": "https://doi.org/10.1609/aaai.v36i9.21236",
+      "cited_by_count": 98,
+      "abstract": "Cooperative Pickup and Delivery Problem (PDP), as a variant of the typical Vehicle Routing Problems (VRP), is an important formulation in many real-world applications, such as on-demand delivery, industrial warehousing, etc. It is of great importance to efficiently provide high-quality solutions of cooperative PDP. However, it is not trivial to provide effective solutions directly due to two major challenges: 1) the structural dependency between pickup and delivery pairs require explicit modeling and representation. 2) the cooperation between different vehicles is highly related to the solution exploration and difficult to model. In this paper, we propose a novel multi-agent reinforcement learning based framework to solve the cooperative PDP (MAPDP). First, we design a paired context embedding to well measure the dependency of different nodes considering their structural limits. Second, we utilize cooperative multi-agent decoders to leverage the decision dependence among different vehicle agents based on a special communication embedding. Third, we design a novel cooperative A2C algorithm to train the integrated model. We conduct extensive experiments on a randomly generated dataset and a real-world dataset. Experiments result shown that the proposed MAPDP outperform all other baselines by at least 1.64\\% in all settings, and shows significant computation speed during solution inference.",
+      "relation_note": "核心多智能体 RL 基线（Zong et al., AAAI 2022）"
+    },
+    {
+      "source_db": "OpenAlex",
+      "id": "https://openalex.org/W7196960491",
+      "title": "PARCO: Parallel AutoRegressive Models for Multi-Agent Combinatorial Optimization",
+      "authors": [
+        "Federico Berto",
+        "Chuanbo Hua",
+        "Laurin Luttmann",
+        "Jiwoo Son",
+        "Junyoung Park",
+        "Kyuree Ahn"
+      ],
+      "year": 2025,
+      "venue": "neural information processing systems",
+      "doi": "10.52202/085713-5572",
+      "arxiv_id": "",
+      "url": "https://doi.org/10.52202/085713-5572",
+      "cited_by_count": 32,
+      "abstract": "Combinatorial optimization problems involving multiple agents are notoriously challenging due to their NP-hard nature and the necessity for effective agent coordination. Despite advancements in learning-based methods, existing approaches often face critical limitations, including suboptimal agent coordination, poor generalization, and high computational latency. To address these issues, we propose PARCO (Parallel AutoRegressive Combinatorial Optimization), a general reinforcement learning framework designed to construct high-quality solutions for multi-agent combinatorial tasks efficiently. To this end, PARCO integrates three key novel components: (1) transformer-based communication layers to enable effective agent collaboration during parallel solution construction, (2) a multiple pointer mechanism for low-latency, parallel agent decision-making, and (3) priority-based conflict handlers to resolve decision conflicts via learned priorities. We evaluate PARCO in multi-agent vehicle routing and scheduling problems, where our approach outperforms state-of-the-art learning methods, demonstrating strong generalization ability and remarkable computational efficiency. We make our source code publicly available to foster future research: https://github.com/ai4co/parco.",
+      "relation_note": "核心并行动自回归 NCO 基线（Berto et al., NeurIPS 2025）"
+    },
+    {
+      "source_db": "OpenAlex",
+      "id": "https://openalex.org/W4402671950",
+      "title": "DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models",
+      "authors": [
+        "Damai Dai",
+        "Chengqi Deng",
+        "Chenggang Zhao",
+        "R.x. Xu",
+        "Huazuo Gao",
+        "Deli Chen"
+      ],
+      "year": 2024,
+      "venue": "Proceedings of the conference - Association for Computational Linguistics. Meeting",
+      "doi": "10.18653/v1/2024.acl-long.70",
+      "arxiv_id": "",
+      "url": "https://doi.org/10.18653/v1/2024.acl-long.70",
+      "cited_by_count": 1772,
+      "abstract": "In the era of large language models, Mixture-of-Experts (MoE) is a promising architecture for managing computational costs when scaling up model parameters. However, conventional MoE architectures like GShard, which activate the top- K out of N experts, face challenges in ensuring expert specialization, i.e. each expert acquires non-overlapping and focused knowledge. In response, we propose the DeepSeekMoE architecture towards ultimate expert specialization. It involves two principal strategies: (1) finely segmenting the experts into mN ones and activating mK from them, allowing for a more flexible combination of activated experts; (2) isolating K s experts as shared ones, aiming at capturing common knowledge and mitigating redundancy in routed experts. Starting from a modest scale with 2B parameters, we demonstrate that DeepSeekMoE 2B achieves comparable performance with GShard 2.9B, which has 1.5 × expert parameters and computation. In addition, DeepSeekMoE 2B nearly approaches the performance of its dense counterpart with the same number of total parameters, which sets the upper bound of MoE models. Subsequently, we scale up DeepSeekMoE to 16B parameters and show that it achieves comparable performance with DeepSeek 7B and LLaMA2 7B, with only about 40% of computations.",
+      "relation_note": "共享+专有 MoE 专家架构思想基础（Dai et al., ACL 2024）"
+    },
+    {
+      "source_db": "OpenAlex",
+      "id": "https://openalex.org/W2912555327",
+      "title": "Attention, Learn to Solve Routing Problems!",
+      "authors": [
+        "Wouter Kool",
+        "Herke van Hoof",
+        "Max Welling"
+      ],
+      "year": 2018,
+      "venue": "UvA-DARE (University of Amsterdam)",
+      "doi": "10.48550/arxiv.1803.08475",
+      "arxiv_id": "",
+      "url": "https://doi.org/10.48550/arxiv.1803.08475",
+      "cited_by_count": 2326,
+      "abstract": "The recently presented idea to learn heuristics for combinatorial optimization problems is promising as it can save costly development. However, to push this idea towards practical implementation, we need better models and better ways of training. We contribute in both directions: we propose a model based on attention layers with benefits over the Pointer Network and we show how to train this model using REINFORCE with a simple baseline based on a deterministic greedy rollout, which we find is more efficient than using a value function. We significantly improve over recent learned heuristics for the Travelling Salesman Problem (TSP), getting close to optimal results for problems up to 100 nodes. With the same hyperparameters, we learn strong heuristics for two variants of the Vehicle Routing Problem (VRP), the Orienteering Problem (OP) and (a stochastic variant of) the Prize Collecting TSP (PCTSP), outperforming a wide range of baselines and getting results close to highly optimized and specialized algorithms.",
+      "relation_note": "Transformer 注意力路径求解开创工作（Kool et al., ICLR 2019）"
+    },
+    {
+      "source_db": "OpenAlex",
+      "id": "https://openalex.org/W4313593040",
+      "title": "An exact algorithm for the two-echelon vehicle routing problem with drones",
+      "authors": [
+        "Hang Zhou",
+        "Hu Qin",
+        "Chun Cheng",
+        "Louis-Martin Rousseau"
+      ],
+      "year": 2023,
+      "venue": "Transportation Research Part B: Methodological",
+      "doi": "10.1016/j.trb.2023.01.002",
+      "arxiv_id": "",
+      "url": "https://doi.org/10.1016/j.trb.2023.01.002",
+      "cited_by_count": 181,
+      "abstract": "",
+      "relation_note": "两级车机协同精确求解基线（Zhou et al., TR-B 2023）"
+    },
+    {
+      "source_db": "OpenAlex",
+      "id": "https://openalex.org/W4409781533",
+      "title": "Column-and-row generation based exact algorithm for relay-based on-demand delivery systems",
+      "authors": [
+        "Xueting He",
+        "Lu Zhen"
+      ],
+      "year": 2025,
+      "venue": "Transportation Research Part B: Methodological",
+      "doi": "10.1016/j.trb.2025.103223",
+      "arxiv_id": "",
+      "url": "https://doi.org/10.1016/j.trb.2025.103223",
+      "cited_by_count": 24,
+      "abstract": "",
+      "relation_note": "接力式即时配送运筹学背景（He & Zhen, TR-B 2025）"
+    }
+  ],
+  "tracks": [
+    {
+      "track_id": "track1",
+      "title": "脉络 1：多级车辆路径与空地接力配送（2E-VRP / Courier–Drone Relay）",
+      "query": "two-echelon vehicle routing drone relay delivery",
+      "arxiv_query": "all:\"two-echelon\" AND (all:\"drone\" OR all:\"relay\")",
+      "openalex_total": 208,
+      "arxiv_total": 4,
+      "papers": [
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W7204600143",
+          "title": "Multi-objective two-echelon vehicle-drone routing with load-dependent drone under pickup delivery time windows",
+          "authors": [
+            "Yu Fan",
+            "Chao Li",
+            "Qun Chen",
+            "Yange Li",
+            "Yanzhan Chen",
+            "Xu Yang"
+          ],
+          "year": 2026,
+          "venue": "Transportation Research Part E: Logistics and Transportation Review",
+          "doi": "10.1016/j.tre.2026.105195",
+          "arxiv_id": "",
+          "url": "https://doi.org/10.1016/j.tre.2026.105195",
+          "cited_by_count": 1,
+          "abstract": ""
+        },
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W3028512226",
+          "title": "A review of vehicle routing with simultaneous pickup and delivery",
+          "authors": [
+            "Çağrı Koç",
+            "Gilbert Laporte",
+            "İlknur Tükenmez"
+          ],
+          "year": 2020,
+          "venue": "Computers & Operations Research",
+          "doi": "10.1016/j.cor.2020.104987",
+          "arxiv_id": "",
+          "url": "https://doi.org/10.1016/j.cor.2020.104987",
+          "cited_by_count": 258,
+          "abstract": ""
+        },
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W4388106910",
+          "title": "Facility location decisions for drone delivery: A literature review",
+          "authors": [
+            "Okan Dükkancı",
+            "James F. Campbell",
+            "Bahar Y. Kara"
+          ],
+          "year": 2023,
+          "venue": "European Journal of Operational Research",
+          "doi": "10.1016/j.ejor.2023.10.036",
+          "arxiv_id": "",
+          "url": "https://doi.org/10.1016/j.ejor.2023.10.036",
+          "cited_by_count": 115,
+          "abstract": ""
+        },
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W4389398328",
+          "title": "A Review of Literature on Vehicle Routing Problems of Last-Mile Delivery in Urban Areas",
+          "authors": [
+            "Reza Jazemi",
+            "Ensieh Alidadiani",
+            "Kwangseog Ahn",
+            "Jaejin Jang"
+          ],
+          "year": 2023,
+          "venue": "Applied Sciences",
+          "doi": "10.3390/app132413015",
+          "arxiv_id": "",
+          "url": "https://doi.org/10.3390/app132413015",
+          "cited_by_count": 48,
+          "abstract": "Logistics has long been important in an industrial society. Compared with the traditional structure of distribution, which requires freight to be delivered mostly to warehouses or retail stores, customers now often prefer packages to be delivered to their residences, especially after the delivery challenges during the COVID-19 pandemic. The delivery of parcels to urban residential areas increases the challenge due to the amount of delivery volume, tight delivery schedules, and continuously changing delivery conditions. Last-mile delivery tries to address the challenges, taking advantage of the available automation, sensor and communication technologies, and people’s attitudes toward parcel delivery for the benefit of all stakeholders. Various approaches to last-mile delivery have been proposed and analyzed in the literature. This paper reviews the recent literature on vehicle routing for last-mile delivery. The review identified four major categories: crowdshipping, parcel lockers, delivery by sidekicks, and delivery to optional points. The nature of the problems is discussed in five aspects: fleet capacity, time window, fleet option, dynamism of input, and stochastic parameters. The review identifies the achievements and limitations of the research in the areas and proposes a future research agenda."
+        },
+        {
+          "source_db": "arXiv",
+          "id": "http://arxiv.org/abs/2004.02275v1",
+          "title": "The two-echelon routing problem with truck and drones",
+          "authors": [
+            "Minh Hoàng Hà",
+            "Lam Vu",
+            "Duy Manh Vu"
+          ],
+          "year": 2020,
+          "venue": "arXiv (cs.AI)",
+          "doi": "",
+          "arxiv_id": "2004.02275",
+          "url": "https://arxiv.org/abs/2004.02275",
+          "cited_by_count": null,
+          "abstract": "In this paper, we study novel variants of the well-known two-echelon vehicle routing problem in which a truck works on the first echelon to transport parcels and a fleet of drones to intermediate depots while in the second echelon, the drones are used to deliver parcels from intermediate depots to customers. The objective is to minimize the completion time instead of the transportation cost as in classical 2-echelon vehicle routing problems. Depending on the context, a drone can be launched from the truck at an intermediate depot once (single trip drone) or several times (multiple trip drone). Mixed Integer Linear Programming (MILP) models are first proposed to formulate mathematically the problems and solve to optimality small-size instances. To handle larger instances, a metaheuristic based on the idea of Greedy Randomized Adaptive Search Procedure (GRASP) is introduced. Experimental results obtained on instances of different contexts are reported and analyzed."
+        },
+        {
+          "source_db": "arXiv",
+          "id": "http://arxiv.org/abs/2609.38227v1",
+          "title": "A Two-Echelon Covering Tour Vehicle Routing Problem with Drones for Post-Disaster Relief",
+          "authors": [
+            "Dang Viet Anh Nguyen",
+            "Rajesh Piplani",
+            "Aldy Gunawan"
+          ],
+          "year": 2026,
+          "venue": "arXiv (cs.RO)",
+          "doi": "",
+          "arxiv_id": "2609.38227",
+          "url": "https://arxiv.org/abs/2609.38227",
+          "cited_by_count": null,
+          "abstract": "We introduce the two-echelon covering tour vehicle routing problem (2E-CTVRP) for the distribution of relief supplies after a disaster. In the first echelon, a fleet of trucks transports supplies and drones from a central depot to satellites at the periphery of the affected area. In the second echelon, drones launched in parallel from the satellites deliver the supplies to the centroids of victim clusters, which are obtained by clustering the victim locations, and each truck waits at a satellite until its drones have returned. The problem combines the assignment of satellites to trucks, the sequencing of the truck routes, and the assignment of clusters to satellites, and minimizes the sum of the arrival times of the trucks at the satellites and at the depot. We formulate the 2E-CTVRP as a mixed integer linear program and propose a hybrid metaheuristic, GRASP-ILS-PR, which combines greedy randomized construction, a single-trajectory search, and periodic path relinking on the assignment of clusters to satellites. On a new benchmark set of 110 instances, GRASP-ILS-PR finds all known optimal solutions within 30 seconds, matches or improves on the one-hour solutions of a commercial solver on most larger instances, and improves on them by up to 11% for instances with 50 satellites. It clearly outperforms a conventional GRASP with evolutionary path relinking and yields more consistent results than a simulated annealing algorithm that uses the same search components. An analysis of t"
+        }
+      ]
+    },
+    {
+      "track_id": "track2",
+      "title": "脉络 2：深度强化学习与神经组合优化求解动态取送问题（DRL / NCO for Dynamic PDP & VRP）",
+      "query": "reinforcement learning dynamic pickup and delivery vehicle routing",
+      "arxiv_query": "(all:\"pickup and delivery\" OR all:\"vehicle routing\") AND all:\"reinforcement learning\" AND all:\"dynamic\"",
+      "openalex_total": 3370,
+      "arxiv_total": 42,
+      "papers": [
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W3212219118",
+          "title": "A Hierarchical Reinforcement Learning Based Optimization Framework for Large-scale Dynamic Pickup and Delivery Problems",
+          "authors": [
+            "Yi Ma",
+            "Xiaotian Hao",
+            "Jianye Hao",
+            "Jiawen Lu",
+            "Xing Liu",
+            "Xialiang Tong"
+          ],
+          "year": 2021,
+          "venue": "neural information processing systems",
+          "doi": "",
+          "arxiv_id": "",
+          "url": "https://proceedings.neurips.cc/paper_files/paper/2021/hash/c6a01432c8138d46ba39957a8250e027-Abstract.html",
+          "cited_by_count": 120,
+          "abstract": "The Dynamic Pickup and Delivery Problem (DPDP) is an essential problem in the logistics domain, which is NP-hard. The objective is to dynamically schedule vehicles among multiple sites to serve the online generated orders such that the overall transportation cost could be minimized. The critical challenge of DPDP is the orders are not known a priori, i.e., the orders are dynamically generated in real-time. To address this problem, existing methods partition the overall DPDP into fixed-size sub-problems by caching online generated orders and solve each sub-problem, or on this basis to utilize the predicted future orders to optimize each sub-problem further. However, the solution quality and efficiency of these methods are unsatisfactory, especially when the problem scale is very large. In this paper, we propose a novel hierarchical optimization framework to better solve large-scale DPDPs. Specifically, we design an upper-level agent to dynamically partition the DPDP into a series of sub-problems with different scales to optimize vehicles routes towards globally better solutions. Besides, a lower-level agent is designed to efficiently solve each sub-problem by incorporating the strengths of classical operational research-based methods with reinforcement learning-based policies. To verify the effectiveness of the proposed framework, real historical data is collected from the order dispatching system of Huawei Supply Chain Business Unit and used to build a functional simulator. E"
+        },
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W4391407124",
+          "title": "Centralized Deep Reinforcement Learning Method for Dynamic Multi-Vehicle Pickup and Delivery Problem With Crowdshippers",
+          "authors": [
+            "Chuankai Xiang",
+            "Zhibin Wu",
+            "Jiancheng Tu",
+            "Jun Huang"
+          ],
+          "year": 2024,
+          "venue": "IEEE Transactions on Intelligent Transportation Systems",
+          "doi": "10.1109/tits.2024.3352143",
+          "arxiv_id": "",
+          "url": "https://doi.org/10.1109/tits.2024.3352143",
+          "cited_by_count": 39,
+          "abstract": "Crowdshipping problem can be challenging as the platform are continuously but sporadically receiving crowdshippers and delivery tasks with heterogeneous origin and destination. In this paper, the dynamic multi-vehicle pickup and delivery problem with crowdshippers (DMV-PDPC) is considered. Leveraging the deep reinforcement learning framework, the attention model with centralized vehicle network (AMCVN) method is developed. Unlike traditional heuristic or existing vehicle-changing methods, AMCVN integrates a centralized vehicle network (CVN) that can observe the state information of all vehicles, enhancing its overall performance. In each decision-making step, the CVN monitors the state of the vehicles and selects one of the vehicles. Subsequently, the attention-based route generating network (RGN) determines the next node to be visited by the chosen vehicle. Instead of using a penalty term in the reward function to regulate the sequence of visits to pickup and delivery nodes, a more precise control method, namely the rolling mask scheme (RMS), is implemented. The method’s evaluation is carried out via a simulation experiment using a real-world road network. This evaluation demonstrates that the proposed method effectively tackles the DMV-PDPC challenge, outperforming current state-of-the-art learning-based models and heuristic methods. Moreover, the method shows exceptional generalization capabilities, as evidenced by its adaptability to different numbers of tasks and vehicle"
+        },
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W4308780247",
+          "title": "Opportunities for reinforcement learning in stochastic dynamic vehicle routing",
+          "authors": [
+            "Florentin D. Hildebrandt",
+            "Barrett W. Thomas",
+            "Marlin Wolf Ulmer"
+          ],
+          "year": 2022,
+          "venue": "Computers & Operations Research",
+          "doi": "10.1016/j.cor.2022.106071",
+          "arxiv_id": "",
+          "url": "https://doi.org/10.1016/j.cor.2022.106071",
+          "cited_by_count": 182,
+          "abstract": ""
+        },
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W4383895242",
+          "title": "Reinforcement Learning-based approach for dynamic vehicle routing problem with stochastic demand",
+          "authors": [
+            "Chenhao Zhou",
+            "Jingxin Ma",
+            "Louis Douge",
+            "Ek Peng Chew",
+            "Loo Hay Lee"
+          ],
+          "year": 2023,
+          "venue": "Computers & Industrial Engineering",
+          "doi": "10.1016/j.cie.2023.109443",
+          "arxiv_id": "",
+          "url": "https://doi.org/10.1016/j.cie.2023.109443",
+          "cited_by_count": 56,
+          "abstract": ""
+        },
+        {
+          "source_db": "arXiv",
+          "id": "http://arxiv.org/abs/2603.10053v1",
+          "title": "Cluster-Aware Attention-Based Deep Reinforcement Learning for Pickup and Delivery Problems",
+          "authors": [
+            "Wentao Wang",
+            "Lifeng Han",
+            "Guangyu Zou"
+          ],
+          "year": 2026,
+          "venue": "arXiv (cs.LG)",
+          "doi": "",
+          "arxiv_id": "2603.10053",
+          "url": "https://arxiv.org/abs/2603.10053",
+          "cited_by_count": null,
+          "abstract": "The Pickup and Delivery Problem (PDP) is a fundamental and challenging variant of the Vehicle Routing Problem, characterized by tightly coupled pickup--delivery pairs, precedence constraints, and spatial layouts that often exhibit clustering. Existing deep reinforcement learning (DRL) approaches either model all nodes on a flat graph, relying on implicit learning to enforce constraints, or achieve strong performance through inference-time collaborative search at the cost of substantial latency. In this paper, we propose \\emph{CAADRL} (Cluster-Aware Attention-based Deep Reinforcement Learning), a DRL framework that explicitly exploits the multi-scale structure of PDP instances via cluster-aware encoding and hierarchical decoding. The encoder builds on a Transformer and combines global self-attention with intra-cluster attention over depot, pickup, and delivery nodes, producing embeddings that are both globally informative and locally role-aware. Based on these embeddings, we introduce a Dynamic Dual-Decoder with a learnable gate that balances intra-cluster routing and inter-cluster transitions at each step. The policy is trained end-to-end with a POMO-style policy gradient scheme using multiple symmetric rollouts per instance. Experiments on synthetic clustered and uniform PDP benchmarks show that CAADRL matches or improves upon strong state-of-the-art baselines on clustered instances and remains highly competitive on uniform instances, particularly as problem size increases. "
+        },
+        {
+          "source_db": "arXiv",
+          "id": "http://arxiv.org/abs/2603.13279v1",
+          "title": "Demand Acceptance using Reinforcement Learning for Dynamic Vehicle Routing Problem with Emission Quota",
+          "authors": [
+            "Farid Najar",
+            "Dominique Barth",
+            "Yann Strozecki"
+          ],
+          "year": 2026,
+          "venue": "arXiv (cs.LG, cs.AI)",
+          "doi": "",
+          "arxiv_id": "2603.13279",
+          "url": "https://arxiv.org/abs/2603.13279",
+          "cited_by_count": null,
+          "abstract": "This paper introduces and formalizes the Dynamic and Stochastic Vehicle Routing Problem with Emission Quota (DS-QVRP-RR), a novel routing problems that integrates dynamic demand acceptance and routing with a global emission constraint. A key contribution is a two-layer optimization framework designed to facilitate anticipatory rejections of demands and generation of new routes. To solve this, we develop hybrid algorithms that combine reinforcement learning with combinatorial optimization techniques. We present a comprehensive computational study that compares our approach against traditional methods. Our findings demonstrate the relevance of our approach for different types of inputs, even when the horizon of the problem is uncertain."
+        }
+      ]
+    },
+    {
+      "track_id": "track3",
+      "title": "脉络 3：混合专家（MoE）与关系/图注意力 Transformer 路由模型",
+      "query": "mixture of experts transformer vehicle routing combinatorial optimization",
+      "arxiv_query": "(all:\"mixture of experts\" OR all:\"relational attention\") AND (all:\"vehicle routing\" OR all:\"combinatorial optimization\")",
+      "openalex_total": 707,
+      "arxiv_total": 4,
+      "papers": [
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W4396653418",
+          "title": "MVMoE: Multi-Task Vehicle Routing Solver with Mixture-of-Experts",
+          "authors": [
+            "Jianan Zhou",
+            "Zhiguang Cao",
+            "Yaoxin Wu",
+            "Wen Wu Song",
+            "Yining Ma",
+            "Jie Zhang"
+          ],
+          "year": 2024,
+          "venue": "International Conference on Machine Learning",
+          "doi": "10.48550/arxiv.2405.01029",
+          "arxiv_id": "",
+          "url": "https://doi.org/10.48550/arxiv.2405.01029",
+          "cited_by_count": 126,
+          "abstract": "Learning to solve vehicle routing problems (VRPs) has garnered much attention. However, most neural solvers are only structured and trained independently on a specific problem, making them less generic and practical. In this paper, we aim to develop a unified neural solver that can cope with a range of VRP variants simultaneously. Specifically, we propose a multi-task vehicle routing solver with mixture-of-experts (MVMoE), which greatly enhances the model capacity without a proportional increase in computation. We further develop a hierarchical gating mechanism for the MVMoE, delivering a good trade-off between empirical performance and computational complexity. Experimentally, our method significantly promotes zero-shot generalization performance on 10 unseen VRP variants, and showcases decent results on the few-shot setting and real-world benchmark instances. We further conduct extensive studies on the effect of MoE configurations in solving VRPs, and observe the superiority of hierarchical gating when facing out-of-distribution data. The source code is available at: https://github.com/RoyalSkye/Routing-MVMoE."
+        },
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W4399356083",
+          "title": "Neural Combinatorial Optimization Algorithms for Solving Vehicle Routing Problems: A Comprehensive Survey With Perspectives",
+          "authors": [
+            "Xuan Wu",
+            "Lijie Wen",
+            "Yubin Xiao",
+            "C E Wu",
+            "Yuesong Wu",
+            "Yu Chaoyu"
+          ],
+          "year": 2026,
+          "venue": "IEEE Transactions on Neural Networks and Learning Systems",
+          "doi": "10.1109/tnnls.2026.3713193",
+          "arxiv_id": "",
+          "url": "https://doi.org/10.1109/tnnls.2026.3713193",
+          "cited_by_count": 80,
+          "abstract": "Although several surveys on neural combinatorial optimization (NCO) solvers specifically designed to solve vehicle routing problems (VRPs) have been conducted, they did not cover the state-of-the-art (SOTA) NCO solvers emerged recently. More importantly, to establish a comprehensive and up-to-date taxonomy of NCO solvers, we systematically review relevant publications and preprints, categorizing them into four distinct types, namely learning to construct (L2C), learning to improve (L2I), learning to predict (L2P)-once, and L2P-multiplicity (L2P-M) solvers. Subsequently, we present the inadequacies of the SOTA solvers, including poor generalization, incapability to solve large-scale VRPs, inability to address most types of VRP variants simultaneously, and difficulty in comparing these NCO solvers with the conventional operations research (OR) algorithms. Simultaneously, we discuss ongoing efforts, identify open inadequacies, and propose promising and viable directions to overcome these inadequacies. Notably, existing efforts focus on only one or two of these inadequacies, with none attempting to address all of them concurrently. In addition, we compare the performance of representative NCO solvers from the reinforcement, supervised, and unsupervised learning (UL) paradigms across VRPs of varying scales. Finally, following the proposed taxonomy, we provide an accompanying web page as a live repository for NCO solvers. Through this survey and the live repository, we aim to foste"
+        },
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W7162578052",
+          "title": "Towards Generalization-Oriented Models for Vehicle Routing Problems with Mixture-of-Experts",
+          "authors": [
+            "Changhao Miao",
+            "Yuntian Zhang",
+            "Tongyu Wu",
+            "Fang DENG",
+            "Chen Chen"
+          ],
+          "year": 2026,
+          "venue": "arXiv",
+          "doi": "10.48550/arxiv.2605.26776",
+          "arxiv_id": "",
+          "url": "https://doi.org/10.48550/arxiv.2605.26776",
+          "cited_by_count": 0,
+          "abstract": "In recent years, Deep Reinforcement Learning (DRL) has achieved substantial progress on Vehicle Routing Problems (VRPs). However, existing DRL-based methods are typically trained on instances generated from a uniform distribution, which limits their performance under real-world distribution shifts. In this paper, we aim to develop a generalization-oriented model that partitions the policy network into multiple modules and adaptively recombines modules to form specific policies during inference. Specifically, we propose Residual Refined Experts with Instance-level Gating (R2E-IG) to improve cross-distribution generalization. Our contributions are threefold: (1) We introduce a Residual Refined Expert (R2E) architecture that enhance expert expressiveness via residual refinement; (2) We design an instance-level gating mechanism that learns distribution-aware instance representations and routes inputs to suitable modules; (3) We propose a mixed-distribution training mechanism equipped with Dynamic Weight Adaption (DWA), which dynamically reweights training data from different distributions to emphasize more informative ones. Extensive experiments show that R2E-IG achieves competitive performance against state-of-the-art baselines on both in-distribution and out-of-distribution instances across synthetic and benchmark datasets. Moreover, R2E-IG is generic and can be easily integrated into existing DRL-based methods to further improve performance."
+        },
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W4414858123",
+          "title": "Rethinking Neural Combinatorial Optimization for Vehicle Routing Problems with Different Constraint Tightness Degrees",
+          "authors": [
+            "Fu Luo",
+            "Yaoxin Wu",
+            "Zhi Guo Zheng",
+            "Zhenkun Wang"
+          ],
+          "year": 2025,
+          "venue": "neural information processing systems",
+          "doi": "10.52202/085713-4240",
+          "arxiv_id": "",
+          "url": "https://doi.org/10.52202/085713-4240",
+          "cited_by_count": 19,
+          "abstract": "Recent neural combinatorial optimization (NCO) methods have shown promising problem-solving ability without requiring domain-specific expertise. Most existing NCO methods use training and testing data with a fixed constraint value and lack research on the effect of constraint tightness on the performance of NCO methods. This paper takes the capacity-constrained vehicle routing problem (CVRP) as an example to empirically analyze the NCO performance under different tightness degrees of the capacity constraint. Our analysis reveals that existing NCO methods overfit the capacity constraint, and they can only perform satisfactorily on a small range of the constraint values but poorly on other values. To tackle this drawback of existing NCO methods, we develop an efficient training scheme that explicitly considers varying degrees of constraint tightness and proposes a multi-expert module to learn a generally adaptable solving strategy. Experimental results show that the proposed method can effectively overcome the overfitting issue, demonstrating superior performances on the CVRP and CVRP with time windows (CVRPTW) with various constraint tightness degrees."
+        },
+        {
+          "source_db": "arXiv",
+          "id": "http://arxiv.org/abs/2605.22876v3",
+          "title": "WeCon: An Efficient Weight-Conditioned Neural Solver for Multi-Objective Combinatorial Optimization Problems",
+          "authors": [
+            "Xuan Wu",
+            "Jinbiao Chen",
+            "Yang Li",
+            "Lijie Wen",
+            "Chunguo Wu",
+            "Yuanshu Li"
+          ],
+          "year": 2026,
+          "venue": "arXiv (cs.LG)",
+          "doi": "",
+          "arxiv_id": "2605.22876",
+          "url": "https://arxiv.org/abs/2605.22876",
+          "cited_by_count": null,
+          "abstract": "Existing neural solvers for Multi-Objective Combinatorial Optimization Problems (MOCOPs) commonly adopt decomposition-based strategies that scalarize a MOCOP into multiple subproblems associated with distinct weight vectors. However, they either inject weights only once during decoding, limiting weight-conditioned context modeling, or primarily during encoding, causing weight-signal dilution during decoding. Moreover, their preference optimization methods rely on stochastic policy sampling to construct solution pairs for training solvers, which often produces less informative pairs and thus leads to low training effectiveness. To better address these limitations, we propose an efficient Weight-Conditioned neural solver (WeCon). Specifically, we design an encoder layer with two attention blocks and our proposed Dual-Stage Weight Fusion block to facilitate harmonious interaction between instance features and weights, thereby generating informative weight-conditioned context. We further introduce a plug-and-play Residual Fusion block in the decoder to alleviate weight-signal dilution. Finally, we propose Effective Preference Optimization, which constructs high-quality solutions, thereby generating more informative pairs to improve training effectiveness. Experimental results on four MOCOP variants across different problem scales and distribution patterns demonstrate that WeCon achieves HyperVolume (HV) performance comparable to the state-of-the-art (SOTA) mixture-of-experts solv"
+        }
+      ]
+    },
+    {
+      "track_id": "track4",
+      "title": "脉络 4：约束强化学习、动作掩码与拥堵/能耗/时间窗感知配送（CMDP / Lagrangian / Masking）",
+      "query": "constrained reinforcement learning lagrangian action mask vehicle routing",
+      "arxiv_query": "(all:\"constrained reinforcement learning\" OR all:\"lagrangian\" OR all:\"action mask\") AND (all:\"vehicle routing\" OR all:\"drone\")",
+      "openalex_total": 367,
+      "arxiv_total": 23,
+      "papers": [
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W4286750833",
+          "title": "Learning to Solve Soft-Constrained Vehicle Routing Problems with Lagrangian Relaxation",
+          "authors": [
+            "Qiaoyue Tang",
+            "Yangzhe Kong",
+            "Lemeng Pan",
+            "Choonmeng Lee"
+          ],
+          "year": 2022,
+          "venue": "arXiv",
+          "doi": "10.48550/arxiv.2207.09860",
+          "arxiv_id": "",
+          "url": "https://doi.org/10.48550/arxiv.2207.09860",
+          "cited_by_count": 15,
+          "abstract": "Vehicle Routing Problems (VRPs) in real-world applications often come with various constraints, therefore bring additional computational challenges to exact solution methods or heuristic search approaches. The recent idea to learn heuristic move patterns from sample data has become increasingly promising to reduce solution developing costs. However, using learning-based approaches to address more types of constrained VRP remains a challenge. The difficulty lies in controlling for constraint violations while searching for optimal solutions. To overcome this challenge, we propose a Reinforcement Learning based method to solve soft-constrained VRPs by incorporating the Lagrangian relaxation technique and using constrained policy optimization. We apply the method on three common types of VRPs, the Travelling Salesman Problem with Time Windows (TSPTW), the Capacitated VRP (CVRP) and the Capacitated VRP with Time Windows (CVRPTW), to show the generalizability of the proposed method. After comparing to existing RL-based methods and open-source heuristic solvers, we demonstrate its competitive performance in finding solutions with a good balance in travel distance, constraint violations and inference speed."
+        },
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W4393325715",
+          "title": "Deep Reinforcement Learning for Solving Vehicle Routing Problems With Backhauls",
+          "authors": [
+            "Conghui Wang",
+            "Zhiguang Cao",
+            "Yaoxin Wu",
+            "Long Teng",
+            "Guohua Wu"
+          ],
+          "year": 2024,
+          "venue": "IEEE Transactions on Neural Networks and Learning Systems",
+          "doi": "10.1109/tnnls.2024.3371781",
+          "arxiv_id": "",
+          "url": "https://doi.org/10.1109/tnnls.2024.3371781",
+          "cited_by_count": 112,
+          "abstract": "The vehicle routing problem with backhauls (VRPBs) is a challenging problem commonly studied in computer science and operations research. Featured by linehaul (or delivery) and backhaul (or pickup) customers, the VRPB has broad applications in real-world logistics. In this article, we propose a neural heuristic based on deep reinforcement learning (DRL) to solve the traditional and improved VRPB variants, with an encoder-decoder structured policy network trained to sequentially construct the routes for vehicles. Specifically, we first describe the VRPB based on a graph and cast the solution construction as a Markov decision process (MDP). Then, to identify the relationship among the nodes (i.e., linehaul and backhaul customers, and the depot), we design a two-stage attention-based encoder, including a self-attention and a heterogeneous attention for each stage, which could yield more informative representations of the nodes so as to deliver high-quality solutions. The evaluation on the two VRPB variants reveals that, our neural heuristic performs favorably against both the conventional and neural heuristic baselines on randomly generated instances and benchmark instances. Moreover, the trained policy network exhibits a desirable capability of generalization to various problem sizes and distributions."
+        },
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W4391221820",
+          "title": "Reinforcement Learning for Solving Multiple Vehicle Routing Problem with Time Window",
+          "authors": [
+            "Zefang Zong",
+            "Xia Tong",
+            "Meng Zheng",
+            "Yong Li"
+          ],
+          "year": 2024,
+          "venue": "ACM Transactions on Intelligent Systems and Technology",
+          "doi": "10.1145/3625232",
+          "arxiv_id": "",
+          "url": "https://doi.org/10.1145/3625232",
+          "cited_by_count": 66,
+          "abstract": "Vehicle routing problem with time window (VRPTW) is of great importance for a wide spectrum of services and real-life applications, such as online take-out and car-hailing platforms. A promising method should generate high-qualified solutions within limited inference time, and there are three major challenges: (a) directly optimizing the goal with several practical constraints; (b) efficiently handling individual time-window limits; and (c) modeling the cooperation among the vehicle fleet. In this article, we present an end-to-end reinforcement learning framework to solve VRPTW. First, we propose an agent model that encodes constraints into features as the input and conducts harsh policy on the output when generating deterministic results. Second, we design a time penalty augmented reward to model the time-window limits during gradient propagation. Third, we design a task handler to enable the cooperation among different vehicles. We perform extensive experiments on two real-world datasets and one public benchmark dataset. Results demonstrate that our solution improves the performance by up to 11.7% compared to other RL baselines and could generate solutions for instances within seconds, while existing heuristic baselines take for minutes as well as maintain the quality of solutions. Moreover, our solution is thoroughly analyzed with meaningful implications due to the real-time response ability."
+        },
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W4415796220",
+          "title": "Learning to Handle Complex Constraints for Vehicle Routing Problems",
+          "authors": [
+            "Jieyi Bi",
+            "Yining Ma",
+            "Jianan Zhou",
+            "Wen Wu Song",
+            "Zhiguang Cao",
+            "Yaoxin Wu"
+          ],
+          "year": 2024,
+          "venue": "neural information processing systems",
+          "doi": "10.52202/079017-2964",
+          "arxiv_id": "",
+          "url": "https://doi.org/10.52202/079017-2964",
+          "cited_by_count": 93,
+          "abstract": "Vehicle Routing Problems (VRPs) can model many real-world scenarios and often involve complex constraints. While recent neural methods excel in constructing solutions based on feasibility masking, they struggle with handling complex constraints, especially when obtaining the masking itself is NP-hard. In this paper, we propose a novel Proactive Infeasibility Prevention (PIP) framework to advance the capabilities of neural methods towards more complex VRPs. Our PIP integrates the Lagrangian multiplier as a basis to enhance constraint awareness and introduces preventative infeasibility masking to proactively steer the solution construction process. Moreover, we present PIP-D, which employs an auxiliary decoder and two adaptive strategies to learn and predict these tailored masks, potentially enhancing performance while significantly reducing computational costs during training. To verify our PIP designs, we conduct extensive experiments on the highly challenging Traveling Salesman Problem with Time Window (TSPTW), and TSP with Draft Limit (TSPDL) variants under different constraint hardness levels. Notably, our PIP is generic to boost many neural methods, and exhibits both a significant reduction in infeasible rate and a substantial improvement in solution quality."
+        },
+        {
+          "source_db": "arXiv",
+          "id": "http://arxiv.org/abs/1507.02731v2",
+          "title": "Finding optimal solutions for vehicle routing problem with pickup and delivery services with time windows: A dynamic programming approach based on state-space-time network representations",
+          "authors": [
+            "Monirehalsadat Mahmoudi",
+            "Xuesong Zhou"
+          ],
+          "year": 2015,
+          "venue": "arXiv (math.OC, cs.DS)",
+          "doi": "",
+          "arxiv_id": "1507.02731",
+          "url": "https://arxiv.org/abs/1507.02731",
+          "cited_by_count": null,
+          "abstract": "Optimization of on-demand transportation systems and ride-sharing services involves solving a class of complex vehicle routing problems with pickup and delivery with time windows (VRPPDTW). This paper first proposes a new time-discretized multi-commodity network flow model for the VRPPDTW based on the integration of vehicles carrying states within space-time transportation networks, so as to allow a joint optimization of passenger-to-vehicle assignment and turn-by-turn routing in congested transportation networks. Our three-dimensional state-space-time network construct is able to comprehensively enumerate possible transportation states at any given time along vehicle space-time paths, and further allows a forward dynamic programming solution algorithm to solve the single vehicle VRPPDTW problem. By utilizing a Lagrangian relaxation approach, the primal multi-vehicle routing problem is decomposed to a sequence of single vehicle routing sub-problems, with Lagrangian multipliers for individual passengers requests being updated by sub-gradient-based algorithms. We further discuss a number of search space reduction strategies and test our algorithms, implemented through a specialized program in C++, on medium-scale and large-scale transportation networks, namely the Chicago sketch and Phoenix regional networks."
+        },
+        {
+          "source_db": "arXiv",
+          "id": "http://arxiv.org/abs/2509.15262v1",
+          "title": "Hybrid Learning and Optimization methods for solving Capacitated Vehicle Routing Problem",
+          "authors": [
+            "Monit Sharma",
+            "Hoong Chuin Lau"
+          ],
+          "year": 2025,
+          "venue": "arXiv (physics.soc-ph, quant-ph)",
+          "doi": "",
+          "arxiv_id": "2509.15262",
+          "url": "https://arxiv.org/abs/2509.15262",
+          "cited_by_count": null,
+          "abstract": "The Capacitated Vehicle Routing Problem (CVRP) is a fundamental NP-hard problem in logistics. Augmented Lagrangian Methods (ALM) for solving CVRP performance depends heavily on well-tuned penalty parameters. In this paper, we propose a hybrid optimization approach that integrates deep reinforcement learning (RL) to automate the selection of penalty parameter values within both classical (RL-C-ALM) and quantum-enhanced (RL-Q-ALM) ALM solvers. Using Soft Actor-Critic, our approach learns penalty values from CVRP instance features and constraint violations. In RL-Q-ALM, subproblems are encoded as QUBOs and solved using Variational Quantum Eigensolvers (VQE). The agent learns across episodes by maximizing solution feasibility and minimizing cost. Experiments show that RL-C-ALM outperforms manually tuned ALM on synthetic and benchmark CVRP instances, achieving better solutions with fewer iterations. Also, RL-Q-ALM matches classical solution quality on small instances but incurs higher runtimes due to quantum overhead. Our results highlight the potential of combining RL with classical and quantum solvers for scalable, adaptive combinatorial optimization."
+        }
+      ]
+    },
+    {
+      "track_id": "track5",
+      "title": "脉络 5：车载无人机与移动中转协同路径规划（Truck–Drone / FSTSP / VRPD / Mobile Hub）",
+      "query": "flying sidekick traveling salesman truck drone collaborative routing",
+      "arxiv_query": "(all:\"flying sidekick\" OR (all:\"truck\" AND all:\"drone\")) AND (all:\"routing\" OR all:\"path planning\")",
+      "openalex_total": 529,
+      "arxiv_total": 49,
+      "papers": [
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W4383264439",
+          "title": "A new MILP formulation for the flying sidekick traveling salesman problem",
+          "authors": [
+            "Maurizio Boccia",
+            "Andrea Mancuso",
+            "Adriano Masone",
+            "Claudio Sterle"
+          ],
+          "year": 2023,
+          "venue": "Networks",
+          "doi": "10.1002/net.22172",
+          "arxiv_id": "",
+          "url": "https://doi.org/10.1002/net.22172",
+          "cited_by_count": 31,
+          "abstract": "Nowadays, truck‐and‐drone problems represent one of the most studied classes of vehicle routing problems. The Flying Sidekick Traveling Salesman Problem (FS‐TSP) is the first optimization problem defined in this class. Since its definition, several variants have been proposed differing for the side constraints related to the operating conditions and for the structure of the hybrid truck‐and‐drone delivery system. However, regardless the specific problem under investigation, determining the optimal solution of most of these routing problems is a very challenging task, due to the vehicle synchronization issue. On this basis, this work provides a new arc‐based integer linear programming formulation for the FS‐TSP. The solution of such formulation required the development of a branch‐and‐cut solution approach based on new families of valid inequalities and variable fixing strategies. We tested the proposed approach on different sets of benchmark instances. The experimentation shows that the proposed method is competitive or outperforms the state‐of‐the‐art approaches, providing either the optimal solution or improved bounds for several instances unsolved before."
+        },
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W7117979082",
+          "title": "A Two-Stage Optimization Algorithm for the Multi-dropoff Flying Sidekick Traveling Salesman Problem",
+          "authors": [
+            "敖宏瑞",
+            "Jihui Aimee Zhang",
+            "Shengzong Chen"
+          ],
+          "year": 2026,
+          "venue": "Lecture notes in electrical engineering",
+          "doi": "10.1007/978-981-95-4049-5_3",
+          "arxiv_id": "",
+          "url": "https://doi.org/10.1007/978-981-95-4049-5_3",
+          "cited_by_count": 0,
+          "abstract": ""
+        },
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W4390746704",
+          "title": "New features for customer classification in the Flying Sidekick Traveling Salesman Problem",
+          "authors": [
+            "Maurizio Boccia",
+            "Andrea Mancuso",
+            "Adriano Masone",
+            "Teresa Murino",
+            "Claudio Sterle"
+          ],
+          "year": 2024,
+          "venue": "Expert Systems with Applications",
+          "doi": "10.1016/j.eswa.2023.123106",
+          "arxiv_id": "",
+          "url": "https://doi.org/10.1016/j.eswa.2023.123106",
+          "cited_by_count": 25,
+          "abstract": "The increasing interest in the deployment of truck and drone delivery systems leads to the definition of new and complex vehicle routing problems. In this context, the flying sidekick traveling salesman problem (FS-TSP) is the first truck-and-drone routing problem defined in the literature. Several variants appeared in the last years differing in the operating conditions and the structure of the hybrid truck-and-drone delivery system. Exact and heuristic solution methods have been proposed in the literature to solve these problems effectively. However, the exact solution methods can generally solve only small-size instances due to the complexity of these problems. On the other hand, heuristic solution methods are able to find feasible solutions with an acceptable computational burden but without any guarantee of the quality of the solution. This work aims to investigate the possibility of using data science and machine learning techniques to reduce the complexity of solving an FS-TSP instance. The idea is to determine a good/optimal customer-to-vehicle assignment apriori to reduce the number of decisions involved in the FS-TSP solution. The assignment is determined through the classification of customers based on a subset of features specifically defined for the FS-TSP. This information can be exploited by existing solution approaches for the FS-TSP to improve their performance. An extensive computational campaign on benchmark instances is carried out with a twofold objective"
+        },
+        {
+          "source_db": "OpenAlex",
+          "id": "https://openalex.org/W4387668450",
+          "title": "Solving the Flying Sidekick Traveling Salesman Problem by a Simulated Annealing Heuristic",
+          "authors": [
+            "Vincent F. Yu",
+            "Shih-Wei Lin",
+            "Panca Jodiawan",
+            "Yu‐Chi Lai"
+          ],
+          "year": 2023,
+          "venue": "Mathematics",
+          "doi": "10.3390/math11204305",
+          "arxiv_id": "",
+          "url": "https://doi.org/10.3390/math11204305",
+          "cited_by_count": 13,
+          "abstract": "This study investigates the flying sidekick traveling salesman problem (FSTSP), in which a truck and an unmanned aerial vehicle work together to make deliveries. This study develops a revised mixed-integer linear programming (MILP) model for the FSTSP. The revised MILP model performs better than the existing model. Due to the FSTSP’s high complexity, we propose an effective heuristic based on simulated annealing (SA) to solve the problem. The novelty of the proposed SA heuristic lies in the new solution representation, which not only determines the visiting sequence of customers but also the service type of customers and rendezvous positions. Another feature of the proposed SA is a new operator specifically designed for the FSTSP. To evaluate the performance of the proposed SA heuristic, we conduct a comprehensive computational study where we fine-tune the parameters of the SA heuristic and compare the performance of the SA heuristic with several state-of-the-art algorithms including hybrid genetic algorithm (HGA) and iterated local search (ILS) in solving existing FSTSP benchmark instances. The results indicate that the proposed SA heuristic outperforms ILS and is statistically competitive with HGA. It obtains best-known solutions for all small FSTSP instances and 29 best-known solutions for the 60 large FSTSP instances, including 20 new best-known solutions."
+        },
+        {
+          "source_db": "arXiv",
+          "id": "http://arxiv.org/abs/2612.27608v1",
+          "title": "Joint Path Planning of Truck and Drone Delivery System Under Wind Disturbances",
+          "authors": [
+            "Sai Siddhartha Vivek Dhir Rangoju",
+            "Mohit Jangid",
+            "Dhruv Devatha",
+            "Kuldip Gami",
+            "Krish Santoki"
+          ],
+          "year": 2026,
+          "venue": "arXiv (cs.RO)",
+          "doi": "",
+          "arxiv_id": "2612.27608",
+          "url": "https://arxiv.org/abs/2612.27608",
+          "cited_by_count": null,
+          "abstract": "With the recent progress in autonomous drone delivery systems, we explore the problem of collaborative delivery with truck and drone, where a single package is delivered to a target location through their coordination. Unlike existing approaches, that treat routing and control as separate problems, we consider the effect of wind on drone flight, which significantly impacts delivery time and energy use. In this project, we address the joint problem of launch timing, wind-aware path planning, and trajectory tracking for a drone delivering a package from a moving truck. Additionally, we propose a wind-biased RRT planner that nudges sampled points along the wind direction to find more efficient routes, and pair it with a QP-based linear MPC controller to handle real-time wind disturbances during flight. We compare our approach against standard RRT and A* across five map configurations, evaluating airtime, energy consumption, and planning time."
+        },
+        {
+          "source_db": "arXiv",
+          "id": "http://arxiv.org/abs/2602.20310v1",
+          "title": "A unified solution framework for truck-and-drone routing problems",
+          "authors": [
+            "Ke Xu",
+            "John Gunnar Carlsson"
+          ],
+          "year": 2026,
+          "venue": "arXiv (math.OC)",
+          "doi": "",
+          "arxiv_id": "2602.20310",
+          "url": "https://arxiv.org/abs/2602.20310",
+          "cited_by_count": null,
+          "abstract": "Coordinated truck-and-drone routing integrates the high capacity and range of ground vehicles with the flexible routing and speed of drones, enabling simultaneous service. Increasingly applied in last-mile delivery, this synchronization helps reduce completion time and operational costs. To improve its efficiency, various coordination modes between trucks and drones have been proposed. Each mode accommodates diverse operational constraints tailored to particular delivery requirements. In existing work, a slight change in the structural framework or operational characteristics could generate a totally different problem variant, which often requires the design of specialized algorithms. Consequently, under the requirement of maintaining structural validation and adapting to multiple operational features, this paper presents a unified three-phase solution framework based on the Lin-Kernighan-Helsgaun algorithm to solve a wide family of truck-and-drone routing problems. To validate its flexibility and effectiveness, we carry out numerical experiments on three problem variants: the Flying Sidekick Traveling Salesman Problem (FSTSP), the Traveling Salesman Problem with Multiple Drones (TSP-mD), and the Vehicle Routing Problem with Drones (VRP-D), benchmarking each against an effective algorithm. Computational results show that the framework can closely match optimal solutions on small-size instances and even improve the best-known solutions for several medium-size instances. Moreov"
+        }
+      ]
+    }
+  ]
+}

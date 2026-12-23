@@ -8,3 +8,11 @@ test_log/
 data/LADE/delivery/
 data/LADE/pickup/
 data/LADE/processed/
+__pycache__/
+*.pyc
+.env
+research_agent/.env
+agent开发/research_agent/.env
+.venv/
+*.csv
+*.pdf
