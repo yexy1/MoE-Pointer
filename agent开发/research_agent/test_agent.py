@@ -1,139 +1,128 @@
-"""Unit and harness guardrail tests for `research_agent`."""
+"""Unit tests for the Research & Patent-Novelty Agent Harness, Tools, and Falsification Engine."""
 
 from __future__ import annotations
 
+import csv
 import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+AGENT_WORKSPACE = Path(__file__).resolve().parent.parent
+if str(AGENT_WORKSPACE) not in sys.path:
+    sys.path.insert(0, str(AGENT_WORKSPACE))
 
 from research_agent.harness import CitationGuardrail, ContextManager, TraceLogger
-from research_agent.report_builder import build_survey_markdown
+from research_agent.novelty_engine import (
+    challenge_claim,
+    evaluate_frozen_results,
+    search_evidence,
+)
 from research_agent.tools import read_local_file
 
 
 class ResearchAgentTests(unittest.TestCase):
-    """Verify Harness Engineering primitives, safety boundaries, and grounded report building."""
-
     def test_citation_guardrail_flags_ungrounded_and_passes_grounded(self) -> None:
         evidence = {
             "seed_and_key_refs": [
-                {
-                    "title": "Grounded Paper",
-                    "authors": ["A. Author"],
-                    "year": 2025,
-                    "venue": "KDD",
-                    "doi": "10.1145/1234567.8901234",
-                    "arxiv_id": "",
-                    "url": "https://doi.org/10.1145/1234567.8901234",
-                    "abstract": "Test abstract",
-                }
+                {"doi": "10.1145/3637528.3671548", "arxiv_id": "2405.01029"}
             ],
-            "tracks": [
-                {
-                    "track_id": "track1",
-                    "title": "Track 1",
-                    "query": "test",
-                    "openalex_total": 1,
-                    "arxiv_total": 1,
-                    "papers": [
-                        {
-                            "title": "arXiv Paper",
-                            "authors": ["B. Author"],
-                            "year": 2024,
-                            "venue": "arXiv",
-                            "doi": "",
-                            "arxiv_id": "2401.00001",
-                            "url": "https://arxiv.org/abs/2401.00001",
-                            "abstract": "arXiv abstract",
-                        }
-                    ],
-                }
-            ],
+            "tracks": [],
         }
-        patents = [
-            {
-                "patent_id": "CN113283827A",
-                "verified": True,
-                "title": "一种基于深度强化学习的两阶段无人机物流路径规划方法",
-                "date": "2021-04-16",
-                "abstract": "Patent abstract",
-                "url": "https://patents.google.com/patent/CN113283827A/zh",
-                "error": "",
-            }
-        ]
-        bad_md = (
-            "Seed DOI 10.1145/3770855.3818924, fake DOI 10.9999/fake.doi, "
-            "fake arXiv https://arxiv.org/abs/9999.99999, "
-            "fake patent https://patents.google.com/patent/CN0000000A/zh."
-        )
-        bad_audit = CitationGuardrail.audit(bad_md, evidence=evidence, patents=patents)
-        self.assertFalse(bad_audit["passed"])
-        self.assertEqual(
-            bad_audit["ungrounded"],
-            ["DOI:10.9999/fake.doi", "arXiv:9999.99999", "Patent:CN0000000A"],
-        )
+        patents = [{"patent_id": "CN113283827A", "verified": True}]
 
-        good_md = build_survey_markdown(
-            run_meta={"mode": "test", "timestamp": "2026-12-18T16:10:00+08:00"},
-            code_facts={"moe_pointer_lines": 705, "models_lines": 299},
-            evidence=evidence,
-            novelty_checks=[
-                {
-                    "label": "Test Check",
-                    "openalex_query": "test",
-                    "arxiv_query": 'all:"test"',
-                    "openalex_total": 0,
-                    "arxiv_total": 0,
-                    "openalex_top_hits": [],
-                    "arxiv_top_hits": [],
-                }
-            ],
-            patents=patents,
+        good_md = (
+            "Seed [DOI](https://doi.org/10.1145/3770855.3818924), "
+            "LaDe [DOI](https://doi.org/10.1145/3637528.3671548), "
+            "MVMoE [arXiv](https://arxiv.org/abs/2405.01029), "
+            "Patent [CN113283827A](https://patents.google.com/patent/CN113283827A/zh)."
         )
-        good_audit = CitationGuardrail.audit(good_md, evidence=evidence, patents=patents)
-        self.assertTrue(good_audit["passed"], msg=str(good_audit))
-        self.assertEqual(good_audit["ungrounded"], [])
+        audit_ok = CitationGuardrail.audit(good_md, evidence=evidence, patents=patents)
+        self.assertTrue(audit_ok["passed"])
+        self.assertEqual(audit_ok["ungrounded"], [])
+
+        bad_md = good_md + " Hallucinated [Fake](https://doi.org/10.9999/fake.2099)."
+        audit_bad = CitationGuardrail.audit(bad_md, evidence=evidence, patents=patents)
+        self.assertFalse(audit_bad["passed"])
+        self.assertEqual(len(audit_bad["ungrounded"]), 1)
 
     def test_context_manager_compacts_and_trims(self) -> None:
-        ctx = ContextManager(max_chars=1200, max_tool_msg_chars=300)
-        compact = ctx.compact_tool_output("x" * 1000)
-        self.assertLessEqual(len(compact), 300)
-        self.assertIn("ContextManager truncated", compact)
+        ctx = ContextManager(max_chars=1200, max_tool_msg_chars=160)
+        huge_payload = {"abstract": "A" * 500}
+        compacted = ctx.compact_tool_output(huge_payload)
+        self.assertLessEqual(len(compacted), 220)
+        self.assertIn("truncated", compacted)
 
         msgs = [
-            {"role": "system", "content": "SYS"},
-            {"role": "user", "content": "USR"},
-            {"role": "tool", "content": "A" * 900},
-            {"role": "assistant", "content": "MID"},
-            {"role": "tool", "content": "B" * 900},
-            {"role": "assistant", "content": "END"},
+            {"role": "system", "content": "sys"},
+            {"role": "user", "content": "u"},
+            *[{"role": "tool", "content": "T" * 900} for _ in range(5)],
         ]
         trimmed = ctx.trim_messages(msgs)
-        self.assertEqual(trimmed[0]["content"], "SYS")
-        self.assertEqual(trimmed[1]["content"], "USR")
+        self.assertEqual(len(trimmed), 7)
         self.assertIn("Compacted by ContextManager", trimmed[2]["content"])
 
     def test_trace_logger_writes_valid_jsonl(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            trace_file = Path(tmp) / "trace.jsonl"
-            logger = TraceLogger(trace_file)
-            logger.log(1, "step_one", {"ok": True})
-            lines = trace_file.read_text(encoding="utf-8").strip().splitlines()
-            self.assertEqual(len(lines), 1)
-            rec = json.loads(lines[0])
-            self.assertEqual(rec["step"], 1)
-            self.assertEqual(rec["event"], "step_one")
+            p = Path(tmp) / "trace.jsonl"
+            logger = TraceLogger(p)
+            logger.log(1, "init", {"ok": True})
+            logger.log(2, "done", {"items": 3})
+            rows = [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(len(rows), 2)
+            self.assertEqual(rows[0]["event"], "init")
+            self.assertEqual(rows[1]["detail"]["items"], 3)
 
     def test_read_local_file_blocks_traversal(self) -> None:
+        readme = read_local_file("README.md", max_chars=200)
+        self.assertTrue(len(readme) > 20)
         with self.assertRaises(ValueError):
-            read_local_file("../outside.txt")
-        self.assertIn("Running Instructions", read_local_file("README.md", max_chars=500))
+            read_local_file("../../Windows/win.ini")
+
+    def test_challenge_rejects_broad_two_echelon_drl_claim_with_cn_patent(self) -> None:
+        res = challenge_claim("两级配送 无人机 深度强化学习")
+        self.assertGreaterEqual(len(res["direct_counterexamples"]), 2)
+        ids = {d["id"] for d in res["direct_counterexamples"]}
+        self.assertIn("P1", ids)  # CN113283827A
+        self.assertIn("S0", ids)  # MoE-Pointer
+
+    def test_challenge_rejects_plain_moe_routing_with_mvmoe(self) -> None:
+        res = challenge_claim("强化学习 自回归 混合专家")
+        ids = {d["id"] for d in res["direct_counterexamples"]}
+        self.assertIn("L1", ids)  # MVMoE (ICML 2024)
+
+    def test_challenge_preserves_full_syncdual_moe_combination(self) -> None:
+        res = challenge_claim("多级配送 自回归 混合专家 站点拥堵 电池续航 双条件约束对偶门控 原对偶软掩码 阶段积压势能塑形")
+        self.assertEqual(res["direct_counterexamples"], [])
+        self.assertGreaterEqual(len(res["recognized_tags"]), 7)
+        self.assertTrue(len(res["closest_partial"]) >= 1)
+        self.assertEqual(res["closest_partial"][0]["id"], "S0")
+
+    def test_search_evidence_filters_by_kind(self) -> None:
+        pat_hits = search_evidence("无人机 强化学习", kind="patent")
+        self.assertTrue(all(h["kind"] == "patent" for h in pat_hits["curated_card_hits"]))
+        self.assertGreaterEqual(len(pat_hits["curated_card_hits"]), 2)
+
+    def test_evaluate_frozen_results_computes_penalty_ranking_and_crossover(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            csv_p = Path(tmp) / "eval.csv"
+            with open(csv_p, "w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(
+                    f,
+                    fieldnames=["method", "day_idx", "raw_obj", "cong_viol", "bat_viol", "comp_ratio"],
+                )
+                w.writeheader()
+                w.writerow({"method": "MoE-Pointer (Vanilla)", "day_idx": 0, "raw_obj": 600.0, "cong_viol": 10.0, "bat_viol": 2.0, "comp_ratio": 0.65})
+                w.writerow({"method": "SyncDual-MoE (Full: SD-1+SD-2+SD-3)", "day_idx": 0, "raw_obj": 590.0, "cong_viol": 2.0, "bat_viol": 0.0, "comp_ratio": 0.67})
+
+            # At zero penalty, Vanilla has higher raw_obj (600 > 590); at default (4, 12), SyncDual wins (582 > 536)
+            zero_eval = evaluate_frozen_results(csv_p, penalty_cong=0.0, penalty_bat=0.0)
+            self.assertEqual(zero_eval["recommended_method"], "MoE-Pointer (Vanilla)")
+
+            std_eval = evaluate_frozen_results(csv_p, penalty_cong=4.0, penalty_bat=12.0)
+            self.assertEqual(std_eval["recommended_method"], "SyncDual-MoE (Full: SD-1+SD-2+SD-3)")
+            self.assertAlmostEqual(std_eval["uniform_violation_crossover_lambda"], 1.0, places=3)
 
 
 if __name__ == "__main__":

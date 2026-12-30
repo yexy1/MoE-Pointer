@@ -1,25 +1,20 @@
-{"timestamp": "2026-12-18T16:50:24+08:00", "step": 1, "event": "context:load_agents_md", "detail": {"chars": 1954}}
-{"timestamp": "2026-12-18T16:50:24+08:00", "step": 2, "event": "tool:read_local_file", "detail": {"path": "README.md", "lines": 76}}
-{"timestamp": "2026-12-18T16:50:24+08:00", "step": 3, "event": "tool:read_local_file", "detail": {"path": "config.py", "lines": 83}}
-{"timestamp": "2026-12-18T16:50:24+08:00", "step": 4, "event": "tool:read_local_file", "detail": {"path": "train_dmpdp.py", "lines": 150}}
-{"timestamp": "2026-12-18T16:50:24+08:00", "step": 5, "event": "tool:read_local_file", "detail": {"path": "algorithms/moe_pointer_transformer.py", "lines": 705}}
-{"timestamp": "2026-12-18T16:50:24+08:00", "step": 6, "event": "tool:read_local_file", "detail": {"path": "algorithms/component/models.py", "lines": 299}}
-{"timestamp": "2026-12-18T16:50:24+08:00", "step": 7, "event": "tool:read_local_file", "detail": {"path": "algorithms/mat_trainer.py", "lines": 162}}
-{"timestamp": "2026-12-18T16:50:24+08:00", "step": 8, "event": "tool:read_local_file", "detail": {"path": "envs/env.py", "lines": 585}}
-{"timestamp": "2026-12-18T16:50:24+08:00", "step": 9, "event": "tool:read_local_file", "detail": {"path": "envs/env_lade.py", "lines": 358}}
-{"timestamp": "2026-12-18T16:50:26+08:00", "step": 10, "event": "tool:search_openalex_baseline", "detail": {"query": "LaDe: The First Comprehensive Last-mile Express Dataset from Industry", "total_count": 43, "returned": 2}}
-{"timestamp": "2026-12-18T16:50:28+08:00", "step": 11, "event": "tool:search_openalex_baseline", "detail": {"query": "MAPDP: Cooperative Multi-Agent Reinforcement Learning to Solve Pickup and Delivery Problems", "total_count": 57, "returned": 2}}
-{"timestamp": "2026-12-18T16:50:30+08:00", "step": 12, "event": "tool:search_openalex_baseline", "detail": {"query": "PARCO: Parallel Autoregressive Models for Multi-Agent Combinatorial Optimization", "total_count": 29, "returned": 2}}
-{"timestamp": "2026-12-18T16:50:32+08:00", "step": 13, "event": "tool:search_openalex_baseline", "detail": {"query": "DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models", "total_count": 1432, "returned": 2}}
-{"timestamp": "2026-12-18T16:50:35+08:00", "step": 14, "event": "tool:search_openalex_baseline", "detail": {"query": "Attention, Learn to Solve Routing Problems!", "total_count": 210514, "returned": 2}}
-{"timestamp": "2026-12-18T16:50:37+08:00", "step": 15, "event": "tool:search_openalex_baseline", "detail": {"query": "An exact algorithm for the two-echelon vehicle routing problem with drones", "total_count": 969, "returned": 2}}
-{"timestamp": "2026-12-18T16:50:38+08:00", "step": 16, "event": "tool:search_openalex_baseline", "detail": {"query": "Column-and-row generation based exact algorithm for relay-based on-demand delivery systems", "total_count": 664, "returned": 2}}
-{"timestamp": "2026-12-18T16:50:42+08:00", "step": 17, "event": "tool:search_track", "detail": {"track_id": "track1", "openalex_total": 208, "arxiv_total": 4, "kept_papers": 6}}
-{"timestamp": "2026-12-18T16:50:46+08:00", "step": 18, "event": "tool:search_track", "detail": {"track_id": "track2", "openalex_total": 3370, "arxiv_total": 42, "kept_papers": 6}}
-{"timestamp": "2026-12-18T16:50:52+08:00", "step": 19, "event": "tool:search_track", "detail": {"track_id": "track3", "openalex_total": 707, "arxiv_total": 4, "kept_papers": 5}}
-{"timestamp": "2026-12-18T16:50:56+08:00", "step": 20, "event": "tool:search_track", "detail": {"track_id": "track4", "openalex_total": 367, "arxiv_total": 23, "kept_papers": 6}}
-{"timestamp": "2026-12-18T16:51:00+08:00", "step": 21, "event": "tool:search_track", "detail": {"track_id": "track5", "openalex_total": 529, "arxiv_total": 49, "kept_papers": 6}}
-{"timestamp": "2026-12-18T16:51:20+08:00", "step": 22, "event": "tool:check_novelty_queries", "detail": {"num_queries": 6}}
-{"timestamp": "2026-12-18T16:51:29+08:00", "step": 23, "event": "tool:fetch_patent_metadata", "detail": {"requested": ["CN113283827A", "CN116415882A", "CN119168528B", "CN115268493B", "CN109032177B", "CN120178761A"], "verified_count": 6}}
-{"timestamp": "2026-12-18T16:51:29+08:00", "step": 24, "event": "guardrail:audit", "detail": {"passed": true, "total_checked": 50, "checked_dois": 33, "checked_arxiv": 11, "checked_patents": 6, "ungrounded": []}}
-{"timestamp": "2026-12-18T16:51:29+08:00", "step": 25, "event": "tool:save_markdown", "detail": {"path": "E:\\agent开发\\MoE-Pointer\\agent开发\\agent产生的相关进展综述.md", "chars": 41761}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 1, "event": "context:load_agents_md_and_manifest", "detail": {"chars": 1954, "refresh": false, "sha256_evidence": "2f5a9ba15529", "sha256_novelty": "a95e30de7bac", "sha256_patents": "c84d47db4deb", "sha256_20day_csv": "6650253dd0ed"}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 2, "event": "tool:read_local_file", "detail": {"path": "README.md", "lines": 86}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 3, "event": "tool:read_local_file", "detail": {"path": "config.py", "lines": 83}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 4, "event": "tool:read_local_file", "detail": {"path": "train_dmpdp.py", "lines": 150}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 5, "event": "tool:read_local_file", "detail": {"path": "runner/runner.py", "lines": 345}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 6, "event": "tool:read_local_file", "detail": {"path": "algorithms/moe_pointer_transformer.py", "lines": 724}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 7, "event": "tool:read_local_file", "detail": {"path": "algorithms/component/models.py", "lines": 305}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 8, "event": "tool:read_local_file", "detail": {"path": "algorithms/mat_trainer.py", "lines": 166}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 9, "event": "tool:read_local_file", "detail": {"path": "envs/env.py", "lines": 590}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 10, "event": "tool:read_local_file", "detail": {"path": "envs/env_lade.py", "lines": 358}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 11, "event": "tool:read_local_file", "detail": {"path": "experiments/sync_dual_moe.py", "lines": 495}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 12, "event": "snapshot:load_verified_caches", "detail": {"tracks": 5, "novelty_queries": 6, "patents": 6}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 13, "event": "hypothesis:challenge", "detail": {"node": "H1", "tags": 3, "direct_counterexamples": ["S0", "P1", "P3"], "decision": "撤回宽泛主张：已被单篇专利 P1 (CN113283827A)、P3 (CN119168528B) 及种子论文 S0 完整覆盖。"}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 14, "event": "hypothesis:challenge", "detail": {"node": "H2", "tags": 3, "direct_counterexamples": ["S0", "L1"], "decision": "撤回宽泛主张：已被单篇论文 L1 (MVMoE, ICML 2024) 与 S0 (MoE-Pointer) 完整覆盖。"}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 15, "event": "hypothesis:challenge", "detail": {"node": "H3", "tags": 3, "direct_counterexamples": ["S0", "P5", "L5"], "decision": "撤回单要素主张：已被授权专利 P5 (CN109032177B)、运筹文献 L5 (He & Zhen, 2025) 及 S0 附录 E 完整覆盖。"}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 16, "event": "hypothesis:challenge", "detail": {"node": "H4", "tags": 4, "direct_counterexamples": ["L3"], "decision": "撤回单级通用主张：单篇文献 L3 (Bi et al., NeurIPS 2024) 已在单级复杂约束 VRP 中覆盖该要素组合。"}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 17, "event": "hypothesis:challenge", "detail": {"node": "H5", "tags": 8, "direct_counterexamples": [], "decision": "未命中单篇完全覆盖反例（最接近单篇 S0 仅覆盖 5/8 基础要素，缺少 SD-1/SD-2/SD-3 三项核心闭环特征）→ 保留并进入杭州 20 天受限实测检验。"}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 18, "event": "empirical:evaluate_20days", "detail": {"exists": true, "recommended_method": "MoE-Pointer (Vanilla)", "crossover_lambda": null}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 19, "event": "guardrail:audit", "detail": {"passed": true, "total_checked": 50, "checked_dois": 33, "checked_arxiv": 11, "checked_patents": 6, "ungrounded": []}}
+{"timestamp": "2026-12-29T23:30:39+08:00", "step": 20, "event": "tool:save_markdown", "detail": {"path": "E:\\agent开发\\MoE-Pointer\\agent开发\\agent产生的相关进展综述.md", "chars": 50031, "lines": 324}}
