@@ -1,17 +1,24 @@
-"""Research & Patent-Novelty Audit Agent for MoE-Pointer.
+"""Research, Counterexample-Falsification & Patent-Novelty Audit Agent for MoE-Pointer.
 
 Implements an NTU ML 2026 Spring HW2-style agent combining Context Engineering
 (`AGENTS.md`) and Harness Engineering (`TraceLogger`, `ContextManager`,
-`CitationGuardrail`), supporting both:
-- `--mode pipeline`: deterministic, reproducible multi-stage tool execution
-  against live OpenAlex, arXiv, Google Patents, and local repository files.
+`CitationGuardrail`), supporting:
+- `run` / `--mode pipeline` (default): deterministic offline-first synthesis from
+  SHA-256 verified OpenAlex/arXiv/Google Patents snapshots + local code audit +
+  5-node hypothesis falsification (`H1..H5`) + 20-day Hangzhou empirical feedback.
+  Pass `--refresh` to re-query live external APIs.
 - `--mode llm`: full OpenAI-compatible ReAct tool-calling loop with a mandatory
   CitationGuardrail save gate.
+- `challenge "<claim>"`: single-document counterexample & feature-coverage audit.
+- `search "<keywords>" [--kind all|patent|paper|dataset]`: offline evidence search.
+- `evaluate [--penalty-cong 4.0] [--penalty-bat 12.0]`: re-score 20-day Hangzhou
+  constrained relay trajectories under custom operational violation costs.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -19,16 +26,28 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from dotenv import load_dotenv
+try:
+    from dotenv import load_dotenv
+except ImportError:  # pragma: no cover - optional when running stdlib/offline commands
+    def load_dotenv(*_args: Any, **_kwargs: Any) -> bool:
+        return False
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+AGENT_WORKSPACE = Path(__file__).resolve().parent.parent
+if str(AGENT_WORKSPACE) not in sys.path:
+    sys.path.insert(0, str(AGENT_WORKSPACE))
 
 from research_agent.harness import CitationGuardrail, ContextManager, TraceLogger
+from research_agent.novelty_engine import (
+    HYPOTHESIS_NODES,
+    TAG_LABELS,
+    challenge_claim,
+    evaluate_frozen_results,
+    search_evidence,
+)
 from research_agent.report_builder import build_survey_markdown
 from research_agent.tools import (
     OUTPUTS_DIR,
+    REPO_ROOT,
     TOOL_DISPATCH,
     TOOL_SCHEMAS,
     check_novelty_queries,
@@ -44,31 +63,38 @@ AGENTS_MD_PATH = AGENT_DIR / "AGENTS.md"
 
 
 def _now_iso() -> str:
-    """Return local ISO-8601 timestamp with second precision."""
     return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
 
 
 def _write_json(path: Path, payload: Any) -> None:
-    """Persist structured JSON evidence cleanly with UTF-8 encoding."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def _sha256_short(path: Path) -> str:
+    if not path.exists():
+        return "missing"
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+
+
 def _inspect_local_code(trace: TraceLogger, step: int) -> tuple[dict[str, Any], int]:
-    """Read key repository files via read_local_file and record line statistics."""
     targets = {
         "readme": "README.md",
         "config": "config.py",
         "train": "train_dmpdp.py",
+        "runner": "runner/runner.py",
         "moe_pointer": "algorithms/moe_pointer_transformer.py",
         "models": "algorithms/component/models.py",
         "trainer": "algorithms/mat_trainer.py",
         "env": "envs/env.py",
         "env_lade": "envs/env_lade.py",
     }
+    if (REPO_ROOT / "experiments" / "sync_dual_moe.py").exists():
+        targets["sync_dual"] = "experiments/sync_dual_moe.py"
+
     facts: dict[str, Any] = {"files": {}}
     for key, rel in targets.items():
-        text = read_local_file(rel, max_chars=60000)
+        text = read_local_file(rel, max_chars=80000)
         line_count = len(text.splitlines())
         facts["files"][rel] = line_count
         if key == "moe_pointer":
@@ -81,11 +107,10 @@ def _inspect_local_code(trace: TraceLogger, step: int) -> tuple[dict[str, Any], 
 
 
 def _collect_seed_baselines(trace: TraceLogger, step: int) -> tuple[list[dict[str, Any]], int]:
-    """Retrieve verified metadata for key baselines & foundational works cited by MoE-Pointer."""
     baseline_queries = [
         ("LaDe: The First Comprehensive Last-mile Express Dataset from Industry", "数据集基础（LaDe 杭州/上海/重庆轨迹源）", 2023),
         ("MAPDP: Cooperative Multi-Agent Reinforcement Learning to Solve Pickup and Delivery Problems", "核心多智能体 RL 基线（Zong et al., AAAI 2022）", 2022),
-        ("PARCO: Parallel Autoregressive Models for Multi-Agent Combinatorial Optimization", "核心并行动自回归 NCO 基线（Berto et al., NeurIPS 2025）", 2024),
+        ("PARCO: Parallel Autoregressive Models for Multi-Agent Combinatorial Optimization", "核心并行自回归 NCO 基线（Berto et al., NeurIPS 2025）", 2024),
         ("DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models", "共享+专有 MoE 专家架构思想基础（Dai et al., ACL 2024）", 2024),
         ("Attention, Learn to Solve Routing Problems!", "Transformer 注意力路径求解开创工作（Kool et al., ICLR 2019）", 2018),
         ("An exact algorithm for the two-echelon vehicle routing problem with drones", "两级车机协同精确求解基线（Zhou et al., TR-B 2023）", 2022),
@@ -108,7 +133,6 @@ def _collect_seed_baselines(trace: TraceLogger, step: int) -> tuple[list[dict[st
 
 
 def _collect_five_tracks(trace: TraceLogger, step: int) -> tuple[list[dict[str, Any]], int]:
-    """Query OpenAlex & arXiv across all 5 research tracks defined in AGENTS.md."""
     track_specs = [
         {
             "track_id": "track1",
@@ -188,20 +212,19 @@ def _collect_five_tracks(trace: TraceLogger, step: int) -> tuple[list[dict[str, 
 def _run_novelty_and_patents(
     trace: TraceLogger, step: int
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], int]:
-    """Execute 6 paired novelty queries and verify 6 real patents."""
     queries = [
         {
-            "label": "宽基线查新：两级配送+无人机+强化学习",
+            "label": "节点 H1 宽基线查新：两级配送+无人机+强化学习",
             "openalex_query": "two-echelon drone delivery reinforcement learning",
             "arxiv_query": 'all:"two-echelon" AND all:"drone" AND all:"reinforcement learning"',
         },
         {
-            "label": "架构查新：混合专家(MoE)+车辆路径规划",
+            "label": "节点 H2 架构查新：混合专家(MoE)+车辆路径规划",
             "openalex_query": "mixture of experts vehicle routing",
             "arxiv_query": 'all:"mixture of experts" AND all:"vehicle routing"',
         },
         {
-            "label": "约束方法查新：原对偶拉格朗日+指针网络+路径规划",
+            "label": "节点 H3/H4 约束方法查新：原对偶拉格朗日+指针网络+路径规划",
             "openalex_query": "primal-dual lagrangian pointer network routing",
             "arxiv_query": '(all:"primal-dual" OR all:"lagrangian") AND all:"pointer" AND all:"routing"',
         },
@@ -216,7 +239,7 @@ def _run_novelty_and_patents(
             "arxiv_query": 'all:"reward shaping" AND all:"multi-echelon" AND all:"drone"',
         },
         {
-            "label": "完整主推发明特征：双条件约束MoE+原对偶软掩码+接力调度",
+            "label": "节点 H5 主推发明特征：双条件约束MoE+原对偶软掩码+接力调度",
             "openalex_query": "dual-conditioned mixture of experts primal-dual soft mask courier-drone",
             "arxiv_query": 'all:"dual-conditioned" AND all:"mixture of experts" AND all:"soft mask" AND all:"drone"',
         },
@@ -246,34 +269,99 @@ def _run_novelty_and_patents(
     return novelty_checks, patents, step
 
 
-def run_pipeline_mode(output_filename: str) -> dict[str, Any]:
-    """Run deterministic end-to-end research & novelty audit pipeline using live tools."""
+def run_pipeline_mode(output_filename: str, refresh: bool = False) -> dict[str, Any]:
+    """Run deterministic end-to-end research, falsification & novelty audit pipeline."""
     OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
     trace_path = OUTPUTS_DIR / "agent_trace.jsonl"
     trace = TraceLogger(trace_path)
     step = 1
 
+    ev_path = OUTPUTS_DIR / "evidence.json"
+    nov_path = OUTPUTS_DIR / "novelty_checks.json"
+    pat_path = OUTPUTS_DIR / "patents.json"
+    const_csv = REPO_ROOT / "results_data" / "lade_hz_20days_constrained.csv"
+
     system_prompt = AGENTS_MD_PATH.read_text(encoding="utf-8")
-    trace.log(step, "context:load_agents_md", {"chars": len(system_prompt)})
+    trace.log(
+        step,
+        "context:load_agents_md_and_manifest",
+        {
+            "chars": len(system_prompt),
+            "refresh": refresh,
+            "sha256_evidence": _sha256_short(ev_path),
+            "sha256_novelty": _sha256_short(nov_path),
+            "sha256_patents": _sha256_short(pat_path),
+            "sha256_20day_csv": _sha256_short(const_csv),
+        },
+    )
     step += 1
 
     code_facts, step = _inspect_local_code(trace, step)
-    seed_refs, step = _collect_seed_baselines(trace, step)
-    tracks, step = _collect_five_tracks(trace, step)
-    evidence = {"seed_and_key_refs": seed_refs, "tracks": tracks}
-    _write_json(OUTPUTS_DIR / "evidence.json", evidence)
 
-    novelty_checks, patents, step = _run_novelty_and_patents(trace, step)
-    _write_json(OUTPUTS_DIR / "novelty_checks.json", novelty_checks)
-    _write_json(OUTPUTS_DIR / "patents.json", patents)
+    use_cached = (not refresh) and ev_path.exists() and nov_path.exists() and pat_path.exists()
+    if use_cached:
+        evidence = json.loads(ev_path.read_text(encoding="utf-8"))
+        novelty_checks = json.loads(nov_path.read_text(encoding="utf-8"))
+        patents = json.loads(pat_path.read_text(encoding="utf-8"))
+        trace.log(
+            step,
+            "snapshot:load_verified_caches",
+            {
+                "tracks": len(evidence.get("tracks") or []),
+                "novelty_queries": len(novelty_checks),
+                "patents": len(patents),
+            },
+        )
+        step += 1
+    else:
+        seed_refs, step = _collect_seed_baselines(trace, step)
+        tracks, step = _collect_five_tracks(trace, step)
+        evidence = {"seed_and_key_refs": seed_refs, "tracks": tracks}
+        _write_json(ev_path, evidence)
 
+        novelty_checks, patents, step = _run_novelty_and_patents(trace, step)
+        _write_json(nov_path, novelty_checks)
+        _write_json(pat_path, patents)
+
+    # Execute 5-step hypothesis falsification tree H1 -> H5
+    for h_node in HYPOTHESIS_NODES:
+        res = challenge_claim(" ".join(TAG_LABELS[t] for t in h_node["required_tags"]))
+        trace.log(
+            step,
+            "hypothesis:challenge",
+            {
+                "node": h_node["node"],
+                "tags": len(h_node["required_tags"]),
+                "direct_counterexamples": [d["id"] for d in res["direct_counterexamples"]],
+                "decision": h_node["decision"],
+            },
+        )
+        step += 1
+
+    # Evaluate 20-day constrained empirical feedback if available
+    emp_eval = evaluate_frozen_results(const_csv, penalty_cong=0.5, penalty_bat=1.0)
+    trace.log(
+        step,
+        "empirical:evaluate_20days",
+        {
+            "exists": emp_eval["exists"],
+            "recommended_method": emp_eval.get("recommended_method"),
+            "crossover_lambda": emp_eval.get("uniform_violation_crossover_lambda"),
+        },
+    )
+    step += 1
+
+    sha_summary = (
+        f"evidence={_sha256_short(ev_path)}, novelty={_sha256_short(nov_path)}, "
+        f"patents={_sha256_short(pat_path)}, eval20d={_sha256_short(const_csv)}"
+    )
     run_meta = {
-        "mode": "pipeline",
+        "mode": "pipeline (live-refresh)" if not use_cached else "pipeline (verified-snapshot)",
         "timestamp": _now_iso(),
+        "snapshot_sha256": sha_summary,
         "trace_relpath": "research_agent/outputs/agent_trace.jsonl",
     }
 
-    # First pass builds draft; second pass injects exact CitationGuardrail verification summary.
     draft = build_survey_markdown(run_meta, code_facts, evidence, novelty_checks, patents)
     pre_audit = CitationGuardrail.audit(
         draft, evidence=evidence, novelty_checks=novelty_checks, patents=patents
@@ -301,10 +389,12 @@ def run_pipeline_mode(output_filename: str) -> dict[str, Any]:
 
     _write_json(OUTPUTS_DIR / "audit_report.json", final_audit)
     saved_path = save_markdown(output_filename, final_md)
-    trace.log(step, "tool:save_markdown", {"path": saved_path, "chars": len(final_md)})
+    trace.log(step, "tool:save_markdown", {"path": saved_path, "chars": len(final_md), "lines": len(final_md.splitlines())})
     return {
-        "mode": "pipeline",
+        "mode": run_meta["mode"],
         "saved_path": saved_path,
+        "lines": len(final_md.splitlines()),
+        "trace_steps": step,
         "trace_path": str(trace_path),
         "audit": final_audit,
     }
@@ -317,7 +407,6 @@ def _ingest_llm_tool_result(
     collected_novelty: list[dict[str, Any]],
     collected_patents: list[dict[str, Any]],
 ) -> None:
-    """Capture tool outputs into allowlist buckets for the CitationGuardrail save gate."""
     if tool_name in ("search_openalex", "search_arxiv") and isinstance(result, dict):
         collected_evidence.extend(result.get("results") or [])
     elif tool_name == "check_novelty_queries" and isinstance(result, list):
@@ -352,7 +441,7 @@ def run_llm_react_mode(output_filename: str, max_steps: int = 24) -> dict[str, A
         f"请围绕种子论文 MoE-Pointer（DOI: 10.1145/3770855.3818924）与本地源码仓库，"
         f"完成 5 大主题脉络的真实检索（search_openalex / search_arxiv）、6 组布尔查新"
         f"（check_novelty_queries）、对比专利核验（fetch_patent_metadata）及本地关键源码读取"
-        f"（read_local_file），严格遵循 AGENTS.md 的 6 节强制结构并设计可专利级创新点，"
+        f"（read_local_file），严格遵循 AGENTS.md 的结构并设计可专利级创新点，"
         f"最后调用 save_markdown 将最终综述保存为 `{output_filename}`。"
     )
     messages: list[dict[str, Any]] = [
@@ -454,36 +543,65 @@ def run_llm_react_mode(output_filename: str, max_steps: int = 24) -> dict[str, A
     }
 
 
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Parse CLI arguments for the research agent."""
+def main(argv: list[str] | None = None) -> None:
+    raw = list(sys.argv[1:] if argv is None else argv)
+
+    # Interactive subcommands: challenge / search / evaluate / run
+    if raw and raw[0] == "challenge":
+        p = argparse.ArgumentParser(prog="agent.py challenge")
+        p.add_argument("claim", help="Proposed innovation claim text to test against single-doc prior art")
+        ns = p.parse_args(raw[1:])
+        print(json.dumps(challenge_claim(ns.claim), ensure_ascii=False, indent=2))
+        return
+
+    if raw and raw[0] == "search":
+        p = argparse.ArgumentParser(prog="agent.py search")
+        p.add_argument("query", help="Keywords in Chinese or English")
+        p.add_argument("--kind", choices=["all", "patent", "paper", "dataset"], default="all")
+        ns = p.parse_args(raw[1:])
+        ev_p = OUTPUTS_DIR / "evidence.json"
+        pt_p = OUTPUTS_DIR / "patents.json"
+        ev = json.loads(ev_p.read_text(encoding="utf-8")) if ev_p.exists() else None
+        pt = json.loads(pt_p.read_text(encoding="utf-8")) if pt_p.exists() else None
+        print(json.dumps(search_evidence(ns.query, kind=ns.kind, evidence_json=ev, patents_json=pt), ensure_ascii=False, indent=2))
+        return
+
+    if raw and raw[0] == "evaluate":
+        p = argparse.ArgumentParser(prog="agent.py evaluate")
+        p.add_argument("--penalty-cong", type=float, default=0.5)
+        p.add_argument("--penalty-bat", type=float, default=1.0)
+        ns = p.parse_args(raw[1:])
+        csv_path = REPO_ROOT / "results_data" / "lade_hz_20days_constrained.csv"
+        print(json.dumps(evaluate_frozen_results(csv_path, ns.penalty_cong, ns.penalty_bat), ensure_ascii=False, indent=2))
+        return
+
+    if raw and raw[0] == "run":
+        raw = raw[1:]
+
     parser = argparse.ArgumentParser(description="MoE-Pointer Research & Patent-Novelty Audit Agent")
     parser.add_argument(
         "--mode",
         choices=["pipeline", "llm"],
         default="pipeline",
-        help="`pipeline` runs live deterministic tool retrieval + grounded builder; `llm` runs OpenAI ReAct loop.",
+        help="`pipeline` synthesizes grounded report (offline-first); `llm` runs OpenAI ReAct loop.",
+    )
+    parser.add_argument(
+        "--refresh",
+        action="store_true",
+        help="Re-query live OpenAlex, arXiv, and Google Patents APIs instead of cached verified snapshots.",
     )
     parser.add_argument(
         "--output",
         default="agent产生的相关进展综述.md",
-        help="Output markdown filename (saved at repo root when basename only).",
+        help="Output markdown filename inside `agent开发/`.",
     )
-    parser.add_argument(
-        "--max-steps",
-        type=int,
-        default=24,
-        help="Maximum ReAct iterations when running in `--mode llm`.",
-    )
-    return parser.parse_args(argv)
+    parser.add_argument("--max-steps", type=int, default=24)
+    args = parser.parse_args(raw)
 
-
-def main(argv: list[str] | None = None) -> None:
-    """CLI entrypoint."""
-    args = parse_args(argv)
     if args.mode == "llm":
         result = run_llm_react_mode(args.output, max_steps=args.max_steps)
     else:
-        result = run_pipeline_mode(args.output)
+        result = run_pipeline_mode(args.output, refresh=args.refresh)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 

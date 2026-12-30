@@ -1,0 +1,5 @@
+protocol,eval_seed,n_days,mean_obj,mean_shaped_reward,mean_comp_pct,mean_profit,mean_travel_cost,eval_time_sec
+"In-Training Eval Protocol (8-day permuted subset, seed=2)",2,8,559.8875,27230.3848,65.85,1641.75,1081.8626,31.24
+"CLI --only_eval Protocol (8-day permuted subset, seed=3)",3,8,463.85,26580.5977,62.16,1551.75,1087.9,29.12
+"Full 20-Day Hangzhou Benchmark (seed=2, all 4,400 orders)",2,20,584.5099,28079.8086,67.25,1681.2,1096.69,65.51
+"Full 20-Day Hangzhou Benchmark (seed=3, all 4,400 orders)",3,20,606.9999,28385.0996,67.75,1694.35,1087.35,65.11

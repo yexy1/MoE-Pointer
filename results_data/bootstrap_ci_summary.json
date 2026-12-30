@@ -1,0 +1,79 @@
+{
+  "SyncDual_vs_Vanilla_NetObj": {
+    "n_instances": 20,
+    "mean_a": 414.15500499999996,
+    "mean_b": 414.93498,
+    "mean_diff": -0.7799749999999946,
+    "ci_low": -73.44173912500001,
+    "ci_high": 71.53592449999992,
+    "win_count": 10,
+    "loss_count": 10,
+    "tie_count": 0
+  },
+  "SyncDual_vs_Vanilla_RawObj": {
+    "n_instances": 20,
+    "mean_a": 585.2050064086914,
+    "mean_b": 584.5099822998047,
+    "mean_diff": 0.6950241088867187,
+    "ci_low": -73.2654568862915,
+    "ci_high": 74.65624187469471,
+    "win_count": 10,
+    "loss_count": 10,
+    "tie_count": 0
+  },
+  "SyncDual_vs_Vanilla_BatViol": {
+    "n_instances": 20,
+    "mean_a": 91.05,
+    "mean_b": 91.85,
+    "mean_diff": -0.8,
+    "ci_low": -2.35,
+    "ci_high": 0.7,
+    "win_count": 6,
+    "loss_count": 8,
+    "tie_count": 6
+  },
+  "SyncDual_vs_Vanilla_TotalViol": {
+    "n_instances": 20,
+    "mean_a": 251.05,
+    "mean_b": 247.3,
+    "mean_diff": 3.75,
+    "ci_low": -6.65,
+    "ci_high": 15.3,
+    "win_count": 10,
+    "loss_count": 10,
+    "tie_count": 0
+  },
+  "SyncDual_vs_Vanilla_CompPct": {
+    "n_instances": 20,
+    "mean_a": 67.29545474052429,
+    "mean_b": 67.24999964237213,
+    "mean_diff": 0.045455098152160645,
+    "ci_low": -2.9090899229049683,
+    "ci_high": 3.0000001192092896,
+    "win_count": 10,
+    "loss_count": 9,
+    "tie_count": 1
+  },
+  "SyncDual_vs_SD2Mask_NetObj": {
+    "n_instances": 20,
+    "mean_a": 414.15500499999996,
+    "mean_b": 405.30498,
+    "mean_diff": 8.850024999999997,
+    "ci_low": -73.500614875,
+    "ci_high": 93.14177987499981,
+    "win_count": 11,
+    "loss_count": 9,
+    "tie_count": 0
+  },
+  "SyncDual_vs_Nearest_NetObj": {
+    "n_instances": 20,
+    "mean_a": 414.15500499999996,
+    "mean_b": 220.06998999999996,
+    "mean_diff": 194.085015,
+    "ci_low": 107.4741005,
+    "ci_high": 271.02666499999987,
+    "win_count": 18,
+    "loss_count": 2,
+    "tie_count": 0
+  }
+}
