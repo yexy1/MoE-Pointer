@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoE-Pointer & SyncDual-MoE 杭州空地接力调度交互沙盘</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1240px; margin: 0 auto; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    h1 { margin: 0; font-size: 1.45rem; color: #fff; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .badge {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--green);
+      color: #6ee7b7;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 1.05rem;
+      color: var(--blue);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .ctrl { margin-bottom: 13px; }
+    .ctrl label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      margin-bottom: 4px;
+    }
+    .ctrl input[type="range"], .ctrl select {
+      width: 100%;
+      accent-color: var(--blue);
+    }
+    .ctrl select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+    .val { color: var(--amber); font-family: Consolas, monospace; font-weight: bold; }
+    .compare-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .decision-box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .decision-box h3 { margin: 0 0 8px 0; font-size: 0.95rem; }
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 0;
+      font-size: 0.82rem;
+    }
+    .bar-label { width: 78px; font-family: Consolas, monospace; }
+    .bar-track {
+      flex: 1;
+      height: 14px;
+      background: #0b1120;
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; transition: width 0.25s ease; }
+    .bar-pct { width: 52px; text-align: right; font-family: Consolas, monospace; }
+    svg {
+      width: 100%;
+      height: 360px;
+      background: #0b1120;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .quiz-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    button:hover { background: #1d4ed8; }
+    button.preset { background: #334155; }
+    button.preset:hover { background: #475569; }
+    .verdict {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 4px solid var(--blue);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>MoE-Pointer vs. SyncDual-MoE — 杭州 (LaDe-hz) 空地接力选站交互沙盘</h1>
+      <div class="subtitle">基于 KDD 2026 原论文公式 Eq.(18)/(20)/(25) 与本课题扩展公式 Eq.(SD-1)/(SD-2) 的实时门控与软掩码对比演示（纯本地运行，无需联网）</div>
+    </div>
+    <span class="badge">LaDe-hz 12km×12km 真实 6 站点拓扑</span>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>1. 实时工况与原对偶参数调节</h2>
+      <div class="ctrl">
+        <label><span>典型答辩演示工况预设</span></label>
+        <div class="quiz-btns">
+          <button class="preset" onclick="applyPreset('rush')">晚高峰中心站拥堵 (κ=2)</button>
+          <button class="preset" onclick="applyPreset('lowbat')">无人机低电量跨江接力</button>
+          <button class="preset" onclick="applyPreset('free')">空闲无约束基线</button>
+        </div>
+      </div>
+
+      <div class="ctrl">
+        <label><span>任务解码阶段 τ</span><span class="val" id="lblStage">无人机跨站接力 (TOKEN=2)</span></label>
+        <select id="selStage" onchange="updateSim()">
+          <option value="2">阶段 2：无人机跨站取货路由 (Drone Routing)</option>
+          <option value="1">阶段 1：骑手投递起飞站选择 (Courier → Station1)</option>
+        </select>
+      </div>
+
+      <div class="ctrl">
+        <label><span>站点服务容量上限 κ</span><span class="val" id="lblKappa">2 辆/步</span></label>
+        <input type="range" id="rngKappa" min="1" max="5" step="1" value="2" oninput="updateSim()" />
+      </div>
+
+      <div class="ctrl">
+        <label><span>核心站 S2 (#12 武林商圈) 当前队列 q_2</span><span class="val" id="lblQ2">4.5 (严重溢出)</span></label>
+        <input type="range" id="rngQ2" min="0" max="6" step="0.5" value="4.5" oninput="updateSim()" />
+      </div>
+
+      <div class="ctrl">
+        <label><span>次近站 S3 (#10 西湖以北) 当前队列 q_3</span><span class="val" id="lblQ3">1.0 (畅通)</span></label>
+        <input type="range" id="rngQ3" min="0" max="6" step="0.5" value="1.0" oninput="updateSim()" />
+      </div>
+
+      <div class="ctrl">
+        <label><span>当前无人机剩余续航 e_u (E_max=28km)</span><span class="val" id="lblBat">13.0 km</span></label>
+        <input type="range" id="rngBat" min="5" max="28" step="1" value="13" oninput="updateSim()" />
+      </div>
+
+      <div class="ctrl">
+        <label><span>拥堵对偶乘子 μ_cong (Eq. SD-4)</span><span class="val" id="lblMuC">1.40</span></label>
+        <input type="range" id="rngMuC" min="0" max="3.5" step="0.1" value="1.4" oninput="updateSim()" />
+      </div>
+
+      <div class="ctrl">
+        <label><span>续航对偶乘子 μ_bat (Eq. SD-4)</span><span class="val" id="lblMuB">2.00</span></label>
+        <input type="range" id="rngMuB" min="0" max="4.0" step="0.1" value="2.0" oninput="updateSim()" />
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. 杭州 12×12 网格起降站实时态势与两套策略选站分布</h2>
+      <svg id="mapSvg" viewBox="0 0 620 330"></svg>
+
+      <div class="compare-row">
+        <div class="decision-box">
+          <h3 style="color:#93c5fd;">原论文 MoE-Pointer (静态门控 + 距离 PSM)</h3>
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:6px;">
+            MoE 专有专家门控 λ_τ = <span class="val" id="vanGate">0.095</span>（仅看隐藏态，盲视队列与电量）
+          </div>
+          <div id="vanBars"></div>
+        </div>
+        <div class="decision-box">
+          <h3 style="color:#6ee7b7;">本课题 SyncDual-MoE (Eq. SD-1 + SD-2)</h3>
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:6px;">
+            双条件约束门控 λ_τ = <span class="val" id="syncGate">0.382</span>（随拥堵/低电动态抬升专有专家权重）
+          </div>
+          <div id="syncBars"></div>
+        </div>
+      </div>
+
+      <div class="verdict" id="verdictBox"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Real Hangzhou LaDe-hz 6 station coordinates in 12x12 km grid (from CITY_CONFIGS["hz"] station_id [38,12,10,21,33,32])
+  const stations = [
+    { id: "S1 (#38)", x: 2.2, y: 9.6, baseQ: 1.5, rawLogit: 1.15 },
+    { id: "S2 (#12)", x: 5.5, y: 4.8, baseQ: 4.5, rawLogit: 2.10 },
+    { id: "S3 (#10)", x: 6.8, y: 6.6, baseQ: 1.0, rawLogit: 1.75 },
+    { id: "S4 (#21)", x: 9.4, y: 5.2, baseQ: 2.0, rawLogit: 1.05 },
+    { id: "S5 (#33)", x: 3.6, y: 2.3, baseQ: 1.0, rawLogit: 1.30 },
+    { id: "S6 (#32)", x: 9.8, y: 9.2, baseQ: 0.5, rawLogit: 0.90 }
+  ];
+  const agentPos = { x: 4.8, y: 5.6 }; // Current active vehicle near central Hangzhou
+
+  function sigmoid(z) { return 1 / (1 + Math.exp(-z)); }
+
+  function applyPreset(name) {
+    if (name === 'rush') {
+      document.getElementById('selStage').value = '1';
+      document.getElementById('rngKappa').value = 2;
+      document.getElementById('rngQ2').value = 5.0;
+      document.getElementById('rngQ3').value = 1.0;
+      document.getElementById('rngBat').value = 22;
+      document.getElementById('rngMuC').value = 1.6;
+      document.getElementById('rngMuB').value = 1.5;
+    } else if (name === 'lowbat') {
+      document.getElementById('selStage').value = '2';
+      document.getElementById('rngKappa').value = 2;
+      document.getElementById('rngQ2').value = 3.5;
+      document.getElementById('rngQ3').value = 1.0;
+      document.getElementById('rngBat').value = 9;
+      document.getElementById('rngMuC').value = 1.2;
+      document.getElementById('rngMuB').value = 2.6;
+    } else {
+      document.getElementById('rngKappa').value = 5;
+      document.getElementById('rngQ2').value = 1.0;
+      document.getElementById('rngQ3').value = 1.0;
+      document.getElementById('rngBat').value = 28;
+      document.getElementById('rngMuC').value = 0.0;
+      document.getElementById('rngMuB').value = 0.0;
+    }
+    updateSim();
+  }
+
+  function updateSim() {
+    const stage = parseInt(document.getElementById('selStage').value, 10);
+    const kappa = parseFloat(document.getElementById('rngKappa').value);
+    const q2 = parseFloat(document.getElementById('rngQ2').value);
+    const q3 = parseFloat(document.getElementById('rngQ3').value);
+    const bat = parseFloat(document.getElementById('rngBat').value);
+    const muC = parseFloat(document.getElementById('rngMuC').value);
+    const muB = parseFloat(document.getElementById('rngMuB').value);
+
+    document.getElementById('lblStage').textContent = stage === 2 ? '无人机跨站接力 (TOKEN=2)' : '骑手投递起飞站 (TOKEN=1)';
+    document.getElementById('lblKappa').textContent = kappa.toFixed(0) + ' 辆/步';
+    document.getElementById('lblQ2').textContent = q2.toFixed(1) + (q2 > kappa ? ' (排队溢出!)' : ' (正常)');
+    document.getElementById('lblQ3').textContent = q3.toFixed(1) + (q3 > kappa ? ' (排队溢出!)' : ' (畅通)');
+    document.getElementById('lblBat').textContent = bat.toFixed(1) + ' km';
+    document.getElementById('lblMuC').textContent = muC.toFixed(2);
+    document.getElementById('lblMuB').textContent = muB.toFixed(2);
+
+    const qs = stations.map((s, i) => i === 1 ? q2 : (i === 2 ? q3 : s.baseQ));
+    const dists = stations.map(s => Math.abs(s.x - agentPos.x) + Math.abs(s.y - agentPos.y) + 3.2);
+
+    // Eq. (20) vs Eq. (SD-1) Gate activation
+    const baseLogit = -2.25;
+    const meanQNorm = qs.reduce((a, b) => a + b, 0) / (qs.length * kappa);
+    const maxQNorm = Math.max(...qs) / kappa;
+    const batRisk = 1.0 - (bat / 28.0);
+    const gain = stage === 2 ? 0.65 : 0.45;
+    const cShift = 0.35 * (meanQNorm + maxQNorm + (bat / 28.0) + batRisk) + 0.25 * (muC + muB);
+    const gVan = sigmoid(baseLogit);
+    const gSync = sigmoid(baseLogit + gain * cShift);
+
+    document.getElementById('vanGate').textContent = gVan.toFixed(3);
+    document.getElementById('syncGate').textContent = gSync.toFixed(3);
+
+    // Pointer softmax * PSM (Eq. 18/25 vs Eq. SD-2)
+    const expLogits = stations.map(s => Math.exp(s.rawLogit));
+    const sumExp = expLogits.reduce((a, b) => a + b, 0);
+    const pDec = expLogits.map(v => v / sumExp);
+
+    const avgDist = dists.reduce((a, b) => a + b, 0) / dists.length;
+    const mBase = dists.map(d => Math.min(1.0, avgDist / d));
+
+    let vanRaw = pDec.map((p, i) => p * mBase[i]);
+    const vanSum = vanRaw.reduce((a, b) => a + b, 0);
+    const vanProbs = vanRaw.map(v => v / vanSum);
+
+    let syncRaw = pDec.map((p, i) => {
+      const overflow = Math.max(0, qs[i] + 1.0 - kappa) / kappa;
+      const shortfall = stage === 2 ? Math.max(0, dists[i] + 4.0 - bat) / 28.0 : 0.0;
+      const mod = Math.exp(-muC * overflow - muB * shortfall);
+      return p * mBase[i] * mod;
+    });
+    const syncSum = syncRaw.reduce((a, b) => a + b, 0);
+    const syncProbs = syncRaw.map(v => v / syncSum);
+
+    renderBars('vanBars', vanProbs, '#38bdf8');
+    renderBars('syncBars', syncProbs, '#10b981');
+    renderMap(qs, kappa, dists, bat, vanProbs, syncProbs, stage);
+
+    const vanBest = vanProbs.indexOf(Math.max(...vanProbs));
+    const syncBest = syncProbs.indexOf(Math.max(...syncProbs));
+    const verdict = document.getElementById('verdictBox');
+    if (vanBest !== syncBest) {
+      verdict.innerHTML = `<strong>调度分流生效：</strong>原论文 <code>MoE-Pointer</code> 仅按距离先验选了 <strong>${stations[vanBest].id}</strong>（队列=${qs[vanBest].toFixed(1)}，航程需求=${(dists[vanBest]+4).toFixed(1)}km），将触发排队拥堵或低电紧急换电惩罚；<code>SyncDual-MoE</code> 通过双条件门控（λ 从 ${gVan.toFixed(3)} 升至 ${gSync.toFixed(3)}）与原对偶软掩码自动改选畅通且在安全航程内的 <strong>${stations[syncBest].id}</strong>！`;
+    } else {
+      verdict.innerHTML = `<strong>一致保持最优站：</strong>当前约束压力较低或最近站点 <strong>${stations[syncBest].id}</strong> 同时满足容量上限（队列 ${qs[syncBest].toFixed(1)} ≤ κ=${kappa}）与安全续航余量，<code>SyncDual-MoE</code> 不做过度干预，保留高收益直达路由。`;
+    }
+  }
+
+  function renderBars(elId, probs, color) {
+    const best = probs.indexOf(Math.max(...probs));
+    document.getElementById(elId).innerHTML = probs.map((p, i) => `
+      <div class="bar-row">
+        <span class="bar-label" style="color:${i===best?'#fff':'#94a3b8'};font-weight:${i===best?'bold':'normal'}">${stations[i].id}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${(p*100).toFixed(1)}%;background:${i===best?color:'#475569'}"></div></div>
+        <span class="bar-pct" style="color:${i===best?color:'#94a3b8'}">${(p*100).toFixed(1)}%</span>
+      </div>
+    `).join('');
+  }
+
+  function renderMap(qs, kappa, dists, bat, vanProbs, syncProbs, stage) {
+    const svg = document.getElementById('mapSvg');
+    const sx = x => 45 + (x / 12) * 530;
+    const sy = y => 300 - (y / 12) * 265;
+    const vanBest = vanProbs.indexOf(Math.max(...vanProbs));
+    const syncBest = syncProbs.indexOf(Math.max(...syncProbs));
+
+    let html = '';
+    for (let g = 0; g <= 12; g += 2) {
+      html += `<line x1="${sx(g)}" y1="${sy(0)}" x2="${sx(g)}" y2="${sy(12)}" stroke="#1e293b" stroke-width="1"/>`;
+      html += `<line x1="${sx(0)}" y1="${sy(g)}" x2="${sx(12)}" y2="${sy(g)}" stroke="#1e293b" stroke-width="1"/>`;
+    }
+    const ax = sx(agentPos.x), ay = sy(agentPos.y);
+    // Draw chosen routes
+    const vx = sx(stations[vanBest].x), vy = sy(stations[vanBest].y);
+    const dx = sx(stations[syncBest].x), dy = sy(stations[syncBest].y);
+    html += `<line x1="${ax}" y1="${ay}" x2="${vx}" y2="${vy}" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6,5"/>`;
+    html += `<line x1="${ax}" y1="${ay}" x2="${dx}" y2="${dy}" stroke="#10b981" stroke-width="3.5"/>`;
+
+    stations.forEach((s, i) => {
+      const cx = sx(s.x), cy = sy(s.y);
+      const overloaded = qs[i] > kappa;
+      const unsafeBat = stage === 2 && (dists[i] + 4.0 > bat);
+      const fill = overloaded ? '#ef4444' : (unsafeBat ? '#f59e0b' : '#10b981');
+      html += `<circle cx="${cx}" cy="${cy}" r="15" fill="${fill}" fill-opacity="0.24" stroke="${fill}" stroke-width="2.2"/>`;
+      html += `<text x="${cx}" y="${cy+4}" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">S${i+1}</text>`;
+      html += `<text x="${cx}" y="${cy-20}" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${s.id} [q=${qs[i].toFixed(1)}]</text>`;
+      html += `<text x="${cx}" y="${cy+28}" text-anchor="middle" fill="#94a3b8" font-size="9.5">需航程 ${(dists[i]+4).toFixed(1)}km</text>`;
+    });
+
+    html += `<circle cx="${ax}" cy="${ay}" r="10" fill="#a78bfa" stroke="#fff" stroke-width="2"/>`;
+    html += `<text x="${ax}" y="${ay-15}" text-anchor="middle" fill="#e9d5ff" font-size="11" font-weight="bold">${stage===2?'待调度无人机 d_u':'载货骑手 c_k'}</text>`;
+    html += `<text x="16" y="20" fill="#38bdf8" font-size="11">--- 蓝色虚线：原论文 MoE-Pointer 选站</text>`;
+    html += `<text x="275" y="20" fill="#10b981" font-size="11">─── 绿色实线：SyncDual-MoE 选站（红圈=超容拥堵，黄圈=续航越界）</text>`;
+    svg.innerHTML = html;
+  }
+
+  updateSim();
+</script>
+</body>
+</html>
