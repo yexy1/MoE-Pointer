@@ -1,0 +1,7 @@
+method,obj,comp_ratio
+Nearest,383.42,0.3409
+PSM (prob_heuristic),317.46,0.5575
+MoE-Pointer w/o AR,103.6,0.4361
+MoE-Pointer w/o MoE,249.07,0.5352
+MoE-Pointer w/o SSRA,560.19,0.6632
+MoE-Pointer (Full),584.51,0.6725

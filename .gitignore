@@ -15,4 +15,5 @@ research_agent/.env
 agent开发/research_agent/.env
 .venv/
 *.csv
+!results_data/*.csv
 *.pdf

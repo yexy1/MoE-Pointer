@@ -1,0 +1,27 @@
+==========================================================================
+  MoE-Pointer (KDD 2026) & SyncDual-MoE — Offline Course Verification
+==========================================================================
+[1/4] Python Syntax & Formula Annotations: 16 files compiled OK | 45 formula tags verified.
+[2/4] Frozen Data & Evidence Manifest (6/6 files present):
+      - results_data\seed_scope_audit.csv  (sha256=fddb0325c77ce24e...)
+      - results_data\lade_hz_20days_ablation.csv  (sha256=6fc80f54fcea7991...)
+      - results_data\lade_hz_20days_constrained.csv  (sha256=6650253dd0edd8eb...)
+      - results_data\bootstrap_ci_summary.json  (sha256=912cccb707e3bb72...)
+      - agent开发\research_agent\outputs\audit_report.json  (sha256=f158e41c0c7dbf2a...)
+      - agent开发\research_agent\outputs\evidence.json  (sha256=2f5a9ba155291330...)
+
+[3/4] 20-Day Hangzhou Constrained Relay Re-Scoring (w_cong=0.5, w_bat=1.0):
+      Method                                 |  RawObj |  CongV |  BatV |   NetObj |  Comp%
+      -----------------------------------------------------------------------------------
+      Nearest                                |  383.42 | 251.00 | 37.85 |   220.07 | 34.09%
+      PSM (prob_heuristic)                   |  317.46 | 173.30 | 90.05 |   140.76 | 55.75%
+      MoE-Pointer (Vanilla)                  |  584.51 | 155.45 | 91.85 |   414.93 | 67.25%
+      MoE-Pointer + SD-2 (PrimalDualMask)    |  576.70 | 158.50 | 92.15 |   405.30 | 66.91%
+      SyncDual-MoE (Full: SD-1+SD-2+SD-3)    |  585.21 | 160.00 | 91.05 |   414.16 | 67.30%
+
+      Paired Bootstrap (20,000 resamples, seed=42) [SyncDual-MoE (Full: SD-1+SD-2+SD-3) vs MoE-Pointer (Vanilla)]:
+      Mean Gain = -0.78  |  95% CI = [-73.44, +71.54]  |  Day Wins/Losses/Ties = 10/10/0
+
+[4/4] Running Automated Unit Tests (SyncDual-MoE + Research Agent Harness)...
+
+Unit Tests Summary: Ran 15 tests | Failures=0 | Errors=0
